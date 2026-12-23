@@ -351,7 +351,10 @@ public sealed class C1C3RcRobustnessTests
         query["adjust"].Should().Be("splits");
         query["mic_code"].Should().Be("XTSE");
 
-        var dividends = transport.FundamentalsUris.Should().ContainSingle().Which;
+        // Amendment A1: /dividends then /splits on every fetch with bars.
+        transport.FundamentalsUris.Should().HaveCount(2);
+        transport.FundamentalsUris[1].AbsolutePath.Should().EndWith("/splits");
+        var dividends = transport.FundamentalsUris[0];
         dividends.AbsolutePath.Should().EndWith("/dividends");
         var dividendQuery = System.Web.HttpUtility.ParseQueryString(dividends.Query);
         dividendQuery["symbol"].Should().Be("XIC");
@@ -361,7 +364,7 @@ public sealed class C1C3RcRobustnessTests
         dividendQuery["adjust"].Should().Be("false");
 
         store.SavedKeys.Should().BeEquivalentTo(
-            ["twelvedata/daily-splits/XIC/XTSE/20240108-20240109", "twelvedata/dividends/XIC/XTSE/20240108-20240109"]);
+            ["twelvedata/daily-splits/XIC/XTSE/20240108-20240109", "twelvedata/dividends/XIC/XTSE/20240108-20240109", "twelvedata/splits/XIC/XTSE/20240108-20240615"]);
         store.SavedKeys.Should().NotContain(k => k.StartsWith("twelvedata/daily/", StringComparison.Ordinal)
             || k.StartsWith("twelvedata/daily-all/", StringComparison.Ordinal));
     }

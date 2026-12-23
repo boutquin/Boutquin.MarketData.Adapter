@@ -16,6 +16,8 @@ COMMIT = "a" * 40
 DEPENDENCY = "Boutquin.Storage.Infrastructure"
 DEPENDENCY_VERSION = "2.0.0-evidence.20261026.3"
 
+FRAMEWORK_PACKAGE = "Microsoft.Extensions.Options"
+
 
 class PackageGateMutationTests(unittest.TestCase):
     def source(self, commit, path):
@@ -25,9 +27,9 @@ class PackageGateMutationTests(unittest.TestCase):
         if path == "dependency-source.json":
             return json.dumps({"packages": [{"id": DEPENDENCY, "version": DEPENDENCY_VERSION}]}).encode()
         if path == "Directory.Packages.props":
-            return f'<Project><ItemGroup><PackageVersion Include="{DEPENDENCY}" Version="{DEPENDENCY_VERSION}" /></ItemGroup></Project>'.encode()
+            return f'<Project><ItemGroup><PackageVersion Include="{DEPENDENCY}" Version="{DEPENDENCY_VERSION}" /><PackageVersion Include="{FRAMEWORK_PACKAGE}" Version="11.0.1" /></ItemGroup></Project>'.encode()
         if path.endswith(".csproj"):
-            reference = f'<PackageReference Include="{DEPENDENCY}" />' if "src/Shared/" in path else ""
+            reference = f'<PackageReference Include="{DEPENDENCY}" /><PackageReference Include="{FRAMEWORK_PACKAGE}" />' if "src/Shared/" in path else ""
             return f'<Project><ItemGroup>{reference}</ItemGroup></Project>'.encode()
         raise AssertionError(path)
 
@@ -42,12 +44,17 @@ class PackageGateMutationTests(unittest.TestCase):
                     dependencies = f'<dependency id="{DEPENDENCY}" version="0.0.1" />' + dependencies
                 if name.endswith(".Shared") and mutation == "unexpected":
                     dependencies += '<dependency id="Unknown.Runtime" version="1.0.0" />'
-                metadata = f'<package><metadata><id>{name}</id><version>{VERSION}</version><repository commit="{COMMIT}" url="https://github.com/boutquin/Boutquin.MarketData.Adapter"/><license type="expression">Apache-2.0</license><readme>README.md</readme><dependencies><group targetFramework="net10.0">{dependencies}</group></dependencies></metadata></package>'
+                supplied = f'<dependency id="{FRAMEWORK_PACKAGE}" version="11.0.1" />' if name.endswith(".Shared") else ""
+                net10 = dependencies + ("" if mutation == "net10-lacks-package" else supplied)
+                net11 = dependencies + (supplied if mutation == "net11-repeats-framework" else "")
+                metadata = f'<package><metadata><id>{name}</id><version>{VERSION}</version><repository commit="{COMMIT}" url="https://github.com/boutquin/Boutquin.MarketData.Adapter"/><license type="expression">Apache-2.0</license><readme>README.md</readme><dependencies><group targetFramework="net10.0">{net10}</group><group targetFramework="net11.0">{net11}</group></dependencies></metadata></package>'
                 with zipfile.ZipFile(root / f"{name}.{VERSION}.nupkg", "w") as archive:
                     archive.writestr(name + ".nuspec", metadata)
                     archive.writestr("README.md", b"candidate README")
                     archive.writestr(f"lib/net10.0/{name}.dll", b"DLL fixture")
+                    archive.writestr(f"lib/net11.0/{name}.dll", b"DLL fixture")
                     archive.writestr(f"lib/net10.0/{name}.xml", b'<doc><members><member name="T:Fixture"><summary>Package gate fixture.</summary></member></members></doc>')
+                    archive.writestr(f"lib/net11.0/{name}.xml", b'<doc><members><member name="T:Fixture"><summary>Package gate fixture.</summary></member></members></doc>')
                 with zipfile.ZipFile(root / f"{name}.{VERSION}.snupkg", "w") as archive:
                     symbol_metadata = metadata
                     if name.endswith(".Shared") and mutation == "symbol-id":
@@ -58,6 +65,7 @@ class PackageGateMutationTests(unittest.TestCase):
                         symbol_metadata = metadata.replace(COMMIT, "b" * 40)
                     archive.writestr(name + ".nuspec", symbol_metadata)
                     archive.writestr(f"lib/net10.0/{name}.pdb", b"PDB fixture")
+                    archive.writestr(f"lib/net11.0/{name}.pdb", b"PDB fixture")
 
             def inspect(args, text):
                 name = Path(args[2]).stem
@@ -86,6 +94,11 @@ class PackageGateMutationTests(unittest.TestCase):
     def test_unexpected_runtime_dependency_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "dependenc"):
             self.run_fixture("unexpected")
+
+    def test_framework_supplied_packages_are_exact_for_each_target(self):
+        for mutation in ("net10-lacks-package", "net11-repeats-framework"):
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, "dependenc"):
+                self.run_fixture(mutation)
 
     def test_symbol_archive_identity_is_checked(self):
         for mutation in ("symbol-id", "symbol-version", "symbol-commit"):

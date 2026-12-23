@@ -29,7 +29,7 @@ What actually happened. Include error messages, stack traces, or the observed re
 ## Environment
 
 - OS: [e.g., Windows 11, macOS 15, Ubuntu 24.04]
-- .NET version: [e.g., .NET 10.0]
+- .NET version: [e.g., .NET 11.0]
 - Adapter package and version: [e.g., `Boutquin.MarketData.Adapter.Tiingo` 0.1.0]
 - Date range and symbol(s) involved: [e.g., AAPL 2024-01-01 to 2024-03-31]
 

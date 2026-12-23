@@ -4,6 +4,7 @@
 
 | Version | Supported |
 |---------|-----------|
+| 3.x | Yes |
 | 2.0.x | Yes |
 | 1.0.x | Reports accepted; fixes evaluated against current development |
 | < 1.0 | No |

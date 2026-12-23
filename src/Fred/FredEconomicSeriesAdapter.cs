@@ -103,8 +103,11 @@ public sealed class FredEconomicSeriesAdapter : IDataSourceAdapter<EconomicSerie
     public bool CanHandle(EconomicSeriesRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return !string.IsNullOrWhiteSpace(request.SeriesId.Value) &&
-        request.Frequency is DataFrequency.Daily or DataFrequency.Weekly or DataFrequency.Monthly;
+        var id = request.SeriesId.Value;
+        return !string.IsNullOrWhiteSpace(id) &&
+            !string.Equals(id, "BOC:V80691339", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(id, "BOC:V80691335", StringComparison.OrdinalIgnoreCase) &&
+            request.Frequency is DataFrequency.Daily or DataFrequency.Weekly or DataFrequency.Monthly;
     }
 
     /// <summary>Retrieves observations for the requested economic series from FRED.</summary>

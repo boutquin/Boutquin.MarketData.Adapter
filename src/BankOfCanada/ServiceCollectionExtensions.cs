@@ -31,7 +31,7 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the <see cref="BankOfCanadaYieldCurveAdapter"/>, <see cref="BankOfCanadaCorraAdapter"/>,
-    /// and <see cref="BankOfCanadaFxAdapter"/> with the service collection.
+    /// <see cref="BankOfCanadaFxAdapter"/>, and <see cref="BankOfCanadaPostedRatesAdapter"/> with the service collection.
     /// </summary>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configure">An optional action to configure <see cref="BankOfCanadaOptions"/>.</param>
@@ -61,6 +61,9 @@ public static class ServiceCollectionExtensions
 
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IDataSourceAdapter<FxHistoryRequest, FxRate>, BankOfCanadaFxAdapter>());
+
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IDataSourceAdapter<EconomicSeriesRequest, ScalarObservation>, BankOfCanadaPostedRatesAdapter>());
 
         return services;
     }

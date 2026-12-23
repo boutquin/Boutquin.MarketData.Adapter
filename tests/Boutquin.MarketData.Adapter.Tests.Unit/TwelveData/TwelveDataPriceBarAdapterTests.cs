@@ -185,10 +185,11 @@ public sealed class TwelveDataPriceBarAdapterTests
 
         var result = await adapter.FetchAsync(new PriceHistoryRequest([new Symbol("X")], MakeRange()) { Basis = TwelveDataPriceBarAdapter.DeliveredPriceBasis }, CancellationToken.None);
 
-        // One price page and one dividends request.
-        result.Provenance.Should().HaveCount(2).And.OnlyContain(p => p.Provider == new ProviderCode("twelvedata"));
+        // One price page, one dividends request and one splits request (Amendment A1: splits are always read).
+        result.Provenance.Should().HaveCount(3).And.OnlyContain(p => p.Provider == new ProviderCode("twelvedata"));
         result.Provenance.Should().ContainSingle(p => p.SourceUrl!.Contains("/time_series"));
         result.Provenance.Should().ContainSingle(p => p.SourceUrl!.Contains("/dividends"));
+        result.Provenance.Should().ContainSingle(p => p.SourceUrl!.Contains("/splits"));
     }
 
     [Fact]
@@ -213,8 +214,8 @@ public sealed class TwelveDataPriceBarAdapterTests
         await adapter.FetchAsync(new PriceHistoryRequest([new Symbol("XIC")], MakeRange()) { Basis = TwelveDataPriceBarAdapter.DeliveredPriceBasis, Exchange = ExchangeCode.XTSE });
         await adapter.FetchAsync(new PriceHistoryRequest([new Symbol("XIC")], MakeRange()) { Basis = TwelveDataPriceBarAdapter.DeliveredPriceBasis, Exchange = ExchangeCode.NEOE });
 
-        // One price page and one dividends payload per venue.
-        rawStore.SavedKeys.Should().HaveCount(4).And.OnlyHaveUniqueItems();
+        // One price page, one dividends and one splits payload per venue.
+        rawStore.SavedKeys.Should().HaveCount(6).And.OnlyHaveUniqueItems();
     }
 
     [Fact]

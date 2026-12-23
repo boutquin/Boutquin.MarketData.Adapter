@@ -239,21 +239,46 @@ public sealed class TwelveDataTotalReturnTests
     // ---------- Routing, anchor and windows ----------
 
     [Fact]
-    public async Task No_dividend_window_keeps_adjusted_equal_to_close_and_skips_the_splits_call()
+    public async Task No_dividend_window_keeps_adjusted_equal_to_close_and_still_reads_splits_once()
     {
+        // Amendment A1: consolidations restate prices whether or not a dividend applies, so /splits is always read.
         var transport = Transport(
             Series(("2024-01-08", "10"), ("2024-01-09", "11")),
-            TwelveDataFundamentalsStubTransport.NoDividends);
+            TwelveDataFundamentalsStubTransport.NoDividends,
+            TwelveDataFundamentalsStubTransport.NoSplits);
 
         var result = await CreateAdapter(transport).FetchAsync(Request("2024-01-08", "2024-01-09"));
 
         result.Issues.Should().BeEmpty();
         result.Payload.Should().OnlyContain(b => b.AdjustedClose == b.Close);
-        transport.RequestedUris.Should().NotContain(u => IsPath(u, "splits"));
+        transport.RequestedUris.Count(u => IsPath(u, "splits")).Should().Be(1);
     }
 
     [Fact]
-    public async Task Splits_are_requested_from_the_earliest_ex_date_to_the_as_of_date()
+    public async Task A_dividend_beyond_the_providers_100_row_page_still_reaches_total_return()
+    {
+        // 101 monthly rows: the newest 100 (2016-02-08 .. 2024-05-08) fit page 1; the 2016-01-08 ex-date is only on page 2.
+        var rows = Enumerable.Range(0, 101)
+            .Select(i => (new DateOnly(2016, 1, 8).AddMonths(i).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), "0.10"))
+            .Reverse()
+            .ToArray();
+        var transport = new FakeHttpDataTransport();
+        transport.RespondDynamic(u => IsPath(u, "time_series"), _ => Series(("2016-01-07", "10"), ("2016-01-08", "10")));
+        transport.RespondDynamic(u => IsPath(u, "splits"), _ => TwelveDataFundamentalsStubTransport.NoSplits);
+        transport.RespondDynamic(u => IsPath(u, "dividends"), u =>
+        {
+            var end = DateOnly.Parse(System.Web.HttpUtility.ParseQueryString(u.Query)["end_date"]!, CultureInfo.InvariantCulture);
+            return Dividends(rows.Where(r => DateOnly.Parse(r.Item1, CultureInfo.InvariantCulture) <= end).Take(100).ToArray());
+        });
+
+        var result = await CreateAdapter(transport).FetchAsync(Request("2016-01-07", "2024-06-30"));
+
+        // (10 + 0.10) / 10 - 1 = 1%: the page-2 dividend is credited.
+        OneDayAdjustedReturn(result.Payload, "2016-01-08").Should().BeApproximately(0.01d, 1e-12d);
+    }
+
+    [Fact]
+    public async Task Splits_are_requested_from_the_range_start_to_the_as_of_date()
     {
         var store = new FakeRawDocumentStore();
         var transport = Transport(
@@ -265,10 +290,10 @@ public sealed class TwelveDataTotalReturnTests
 
         var splits = transport.RequestedUris.Single(u => IsPath(u, "splits"));
         var query = System.Web.HttpUtility.ParseQueryString(splits.Query);
-        query["start_date"].Should().Be("2024-01-09");
+        query["start_date"].Should().Be("2024-01-08");
         query["end_date"].Should().Be("2024-06-15"); // FakeClock's date: split-adjusted prices are restated to today.
         query["mic_code"].Should().Be("XTSE");
-        store.SavedKeys.Should().Contain("twelvedata/splits/XEQT/XTSE/20240109-20240615");
+        store.SavedKeys.Should().Contain("twelvedata/splits/XEQT/XTSE/20240108-20240615");
         store.SavedKeys.Should().Contain("twelvedata/dividends/XEQT/XTSE/20240108-20240109");
     }
 
@@ -279,13 +304,13 @@ public sealed class TwelveDataTotalReturnTests
     {
         var transport = Transport(
             Series(("2024-01-08", "10"), ("2024-01-09", "11")),
-            Dividends((exDate, "0.5")));
+            Dividends((exDate, "0.5")),
+            TwelveDataFundamentalsStubTransport.NoSplits);
 
         var result = await CreateAdapter(transport).FetchAsync(Request("2024-01-08", "2024-01-10"));
 
         result.Payload.Should().HaveCount(2).And.OnlyContain(b => b.AdjustedClose == b.Close);
         result.Issues.Should().ContainSingle(i => i.Code == new IssueCode("DIVIDEND_OUTSIDE_BARS")).Which.Message.Should().Contain(exDate);
-        transport.RequestedUris.Should().NotContain(u => IsPath(u, "splits"));
     }
 
     [Fact]
@@ -353,6 +378,7 @@ public sealed class TwelveDataTotalReturnTests
     [InlineData("""{"dividends":[{"ex_date":"2024-01-09","amount":-0.1}]}""")]
     [InlineData("""{"dividends":[{"ex_date":"2024-01-09","amount":0.1},{"ex_date":"2024-01-09","amount":0.2}]}""")]
     [InlineData("""{"meta":{"symbol":"VCN"},"dividends":[]}""")]
+    [InlineData("""{"dividends":[{"ex_date":"2024-01-09","amount":"0,1"}]}""")] // thousands separator, not 1
     public async Task Unusable_dividend_responses_fail_closed(string dividends)
     {
         var transport = Transport(Series(("2024-01-08", "10"), ("2024-01-09", "11")), dividends, TwelveDataFundamentalsStubTransport.NoSplits);
@@ -378,10 +404,10 @@ public sealed class TwelveDataTotalReturnTests
     }
 
     [Theory]
-    [InlineData("2024-01-09", true)]  // split on the ex-date
-    [InlineData("2024-03-01", true)]  // split after the window: prices are restated, dividend basis unknown
-    [InlineData("2024-01-08", false)] // split before the only applicable ex-date
-    public async Task A_split_on_or_after_an_applicable_ex_date_makes_the_basis_unverifiable(string splitDate, bool unverifiable)
+    [InlineData("2024-01-09", true, "0.1")]   // genuine split on the ex-date: cash per pre- or post-split share is unknown
+    [InlineData("2024-03-01", false, "0.02")] // genuine 5-for-1 after the ex-date: the amount is restated by 0.2 (Amendment A1)
+    [InlineData("2024-01-08", false, "0.1")]  // split before the only applicable ex-date: no restatement
+    public async Task Genuine_splits_restate_later_dividends_and_refuse_only_on_an_ex_date(string splitDate, bool unverifiable, string creditedAmount)
     {
         var transport = Transport(
             Series(("2024-01-08", "10"), ("2024-01-09", "11")),
@@ -399,6 +425,8 @@ public sealed class TwelveDataTotalReturnTests
         {
             result.Payload.Should().HaveCount(2);
             result.Issues.Should().BeEmpty();
+            var credited = decimal.Parse(creditedAmount, CultureInfo.InvariantCulture);
+            (result.Payload[1].AdjustedClose / result.Payload[0].AdjustedClose).Should().Be((11m + credited) / 10m);
         }
     }
 }

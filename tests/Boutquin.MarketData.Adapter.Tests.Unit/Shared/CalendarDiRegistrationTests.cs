@@ -127,7 +127,7 @@ public sealed class CalendarDiRegistrationTests
     }
 
     [Fact]
-    public void AddMarketDataBankOfCanada_registers_CATO_calendars_and_resolves_three_adapters()
+    public void AddMarketDataBankOfCanada_registers_CAST_calendars_and_resolves_four_adapters()
     {
         var services = BaseServices();
         services.AddMarketDataBankOfCanada(_ => { });
@@ -142,6 +142,8 @@ public sealed class CalendarDiRegistrationTests
             .Single().Should().BeOfType<BankOfCanadaCorraAdapter>();
         provider.GetServices<IDataSourceAdapter<FxHistoryRequest, FxRate>>()
             .Single().Should().BeOfType<BankOfCanadaFxAdapter>();
+        provider.GetServices<IDataSourceAdapter<EconomicSeriesRequest, ScalarObservation>>()
+            .Single().Should().BeOfType<BankOfCanadaPostedRatesAdapter>();
     }
 
     [Fact]

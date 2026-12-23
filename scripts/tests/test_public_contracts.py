@@ -62,7 +62,7 @@ class PublicContractsTests(unittest.TestCase):
                 project.write_text('<Project />')
                 name = 'Boutquin.MarketData.Adapter.Shared'
                 with zipfile.ZipFile(root / f'{name}.2.0.0.nupkg', 'w') as archive:
-                    archive.writestr(f'lib/net10.0/{name}.xml' if present else 'wrong.xml', b'<doc>exact shipped bytes</doc>')
+                    archive.writestr(f'lib/net11.0/{name}.xml' if present else 'wrong.xml', b'<doc>exact shipped bytes</doc>')
                 inspection = dict(version='2.0.0', packages=[dict(id=name)])
                 if present:
                     module.include_packaged_documentation(consumer, root, inspection)

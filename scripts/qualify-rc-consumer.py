@@ -73,7 +73,7 @@ def include_packaged_documentation(consumer, feed, inspection):
         name = package['id']
         archive = feed / f"{name}.{inspection['version']}.nupkg"
         with zipfile.ZipFile(archive) as zipped:
-            candidates = [path for path in zipped.namelist() if path == f'lib/net10.0/{name}.xml']
+            candidates = [path for path in zipped.namelist() if path == f'lib/net11.0/{name}.xml']
             require(len(candidates) == 1, f'Missing exact shipped XML: {name}')
             (directory / f'{name}.xml').write_bytes(zipped.read(candidates[0]))
     tree = ET.parse(project)
@@ -194,11 +194,12 @@ public sealed class FrozenAdapterIdentityTests
     env.update(NUGET_PACKAGES=str(cache), NUGET_HTTP_CACHE_PATH=str(http))
     run(['python3', str(ROOT / 'scripts/check-runner-dependencies.py')], ROOT, output / 'dependency-bytes.log', env)
     prepared = runpy.run_path(str(ROOT / 'scripts/prepared-dependencies.py'))
-    if prepared['candidate_feed']() is not None:
+    private = json.loads((ROOT / 'dependency-source.json').read_text()).get('preparedPackages', [])
+    if private:
         configuration = ET.parse(consumer / 'nuget.config')
-        ET.SubElement(configuration.find('packageSources'), 'add', key='prepared', value=str(prepared['candidate_feed']()))
-        mapping = ET.SubElement(configuration.find('packageSourceMapping'), 'packageSource', key='prepared')
-        for item in json.loads((ROOT / 'dependency-source.json').read_text()).get('preparedPackages', []):
+        ET.SubElement(configuration.find('packageSources'), 'add', key='github', value=prepared['source'](private[0]))
+        mapping = ET.SubElement(configuration.find('packageSourceMapping'), 'packageSource', key='github')
+        for item in private:
             ET.SubElement(mapping, 'package', pattern=item['id'])
         configuration.write(consumer / 'nuget.config', encoding='unicode')
     run(['dotnet', 'restore', SOLUTION, '--configfile', 'nuget.config', '--no-http-cache', '-p:RestorePackagesWithLockFile=true', '-p:_WorkloadLibraryPacksFolder=' + str(work / 'absent-sdk-feed')], consumer, output / 'restore.log', env)

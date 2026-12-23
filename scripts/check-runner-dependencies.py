@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+PRIVATE_FEED = "https://nuget.pkg.github.com/boutquin/index.json"
 
 
 def verify_archive(item, path):
@@ -51,19 +52,26 @@ def verify_cached_package(item, packages, source):
 
 
 
-def verify_mappings():
+def verify_mappings(lock):
+    """Published packages come from nuget.org; the exact prepared IDs come from the private feed."""
     for name in ('nuget.config', 'nuget.ci.config'):
         config = ET.parse(ROOT / name)
         mappings = {e.get('key'): {p.get('pattern') for p in e.findall('package')}
                     for e in config.findall('.//packageSourceMapping/packageSource')}
-        if mappings != {'nuget.org': {'*'}} or {e.get('key'): e.get('value') for e in config.findall('.//packageSources/add')} != {'nuget.org': 'https://api.nuget.org/v3/index.json'}:
-            raise ValueError('Source mappings must use only NuGet.org for published dependencies')
+        sources = {e.get('key'): e.get('value') for e in config.findall('.//packageSources/add')}
+        expected_mappings = {'nuget.org': {'*'}}
+        expected_sources = {'nuget.org': 'https://api.nuget.org/v3/index.json'}
+        if lock.get('preparedPackages'):
+            expected_mappings['github'] = {p['id'] for p in lock['preparedPackages']}
+            expected_sources['github'] = PRIVATE_FEED
+        if mappings != expected_mappings or sources != expected_sources:
+            raise ValueError('Source mappings must use only NuGet.org and the exact private feed inputs')
 
 
 def verify(feed, packages=None):
     lock = json.loads((ROOT / "dependency-source.json").read_text(encoding="utf-8"))
     if lock.get("publishedPackages"):
-        verify_mappings()
+        verify_mappings(lock)
     if lock.get("packages", [True]):
         head = subprocess.check_output(
             ["git", "-C", str(feed), "rev-parse", "HEAD"], text=True

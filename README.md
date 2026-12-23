@@ -2,12 +2,12 @@
 
 ## Supported target frameworks
 
-Runtime libraries target both .NET 10 and .NET 11. Build with the .NET 11 SDK selected by `global.json`; install both runtimes to run the full test suite. Compiler tooling retains its .NET Standard target. The .NET 11 target uses the latest stable third-party dependencies verified on NuGet.org on November 14, 2026; target-specific pins preserve the .NET 10 dependency contract.
+Runtime libraries target .NET 10 and .NET 11. Build with the .NET 11 SDK selected by `global.json`; install both runtimes to run the full test suite.
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.0.0/LICENSE.txt)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.1.0/LICENSE.txt)
 [![Build](https://github.com/boutquin/Boutquin.MarketData.Adapter/actions/workflows/pr-verify.yml/badge.svg)](https://github.com/boutquin/Boutquin.MarketData.Adapter/actions/workflows/pr-verify.yml)
 
-> **3.0.0:** requires an explicit `PriceBasis` for every price request and targets the MarketData `3.0.0` kernel. Storage remains on its qualified `2.0.1` dependency. See [migration](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.0.0/docs/migration-3.0.md) and [build verification](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.0.0/docs/runner-dependencies.md).
+> **3.1.0:** targets .NET 10 and .NET 11 on the MarketData `3.1.0` kernel, with Storage 2.1.0 and Domain 1.1.0. Every price request states an explicit `PriceBasis`. See [migration](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.1.0/docs/migration-3.0.md) and [build verification](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.1.0/docs/runner-dependencies.md).
 
 Concrete data source adapters for the [Boutquin.MarketData](https://github.com/boutquin/Boutquin.MarketData) kernel. Each adapter implements `IDataSourceAdapter<TRequest, TRecord>` from `Boutquin.MarketData.Abstractions` and self-registers via an `AddMarketData*()` extension method on `IServiceCollection`. Adapters are standalone NuGet packages — install only the ones you need.
 
@@ -16,7 +16,7 @@ Concrete data source adapters for the [Boutquin.MarketData](https://github.com/b
 | Package | Provider | Records | Auth |
 |---------|----------|---------|------|
 | `Boutquin.MarketData.Adapter.Tiingo` | [Tiingo](https://www.tiingo.com/documentation/general/overview) | `Bar`, `InstrumentMetadata`, `DividendPayment` | API token |
-| `Boutquin.MarketData.Adapter.TwelveData` | [Twelve Data](https://twelvedata.com/docs) | `Bar`, `InstrumentMetadata` | API key |
+| `Boutquin.MarketData.Adapter.TwelveData` | [Twelve Data](https://twelvedata.com/docs) | `Bar`, `InstrumentMetadata`, `DividendPayment` | API key |
 | `Boutquin.MarketData.Adapter.Frankfurter` | [Frankfurter](https://www.frankfurter.dev/) (ECB FX) | `FxRate` | Anonymous |
 | `Boutquin.MarketData.Adapter.Fred` | [FRED](https://fred.stlouisfed.org/docs/api/fred/) (St. Louis Fed) | `ScalarObservation` | API key |
 | `Boutquin.MarketData.Adapter.BankOfCanada` | [Bank of Canada](https://www.bankofcanada.ca/valet/docs) | `YieldCurveQuote`, `FxRate`, `ScalarObservation` (CORRA) | Anonymous |
@@ -27,7 +27,9 @@ Concrete data source adapters for the [Boutquin.MarketData](https://github.com/b
 | `Boutquin.MarketData.Adapter.FamaFrench` | [Ken French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) | `FactorObservation` | Anonymous |
 | `Boutquin.MarketData.Adapter.Cme` | CME Group settlement CSV files | `FuturesSettlement` | File-based |
 
-See [docs/adapters.md](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.0.0/docs/adapters.md) for per-adapter configuration details, rate limits, publication lag notes, and data-quality caveats.
+Cash dividends (`DividendPayment`) come from Tiingo for US listings and from Twelve Data for Canadian listings (XTSE, NEOE); set the request's `Exchange` for a Canadian listing. Pair each provider's dividends with the same provider's prices, because the two use different price bases.
+
+See [docs/adapters.md](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.1.0/docs/adapters.md) for per-adapter configuration details, rate limits, publication lag notes, and data-quality caveats.
 
 ## Design Principles
 
@@ -41,8 +43,8 @@ See [docs/adapters.md](https://github.com/boutquin/Boutquin.MarketData.Adapter/b
 ## Quick Start
 
 ```bash
-dotnet add package Boutquin.MarketData.Adapter.Tiingo --version 3.0.0
-dotnet add package Boutquin.MarketData.DependencyInjection --version 3.0.0
+dotnet add package Boutquin.MarketData.Adapter.Tiingo --version 3.1.0
+dotnet add package Boutquin.MarketData.DependencyInjection --version 3.1.0
 ```
 
 Install Fred and NewYorkFed at the same Adapter version to run the full example below.
@@ -88,11 +90,11 @@ dotnet format Boutquin.MarketData.Adapter.slnx --verify-no-changes
 
 ### Qualified dependency setup
 
-Use the SDK selected by `global.json` and [runner dependencies](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.0.0/docs/runner-dependencies.md). Builds restore the signed MarketData `3.0.0` kernel and its published dependencies from NuGet.org. `Directory.Packages.props` records the exact kernel version and public source revision; `dependency-source.json` binds signed archive, content and payload hashes. Never rebuild an accepted package identity.
+Use the SDK selected by `global.json` and [runner dependencies](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.1.0/docs/runner-dependencies.md). Builds restore the signed MarketData `3.1.0` kernel and its published dependencies from NuGet.org. `Directory.Packages.props` records the exact kernel version and public source revision; `dependency-source.json` binds signed archive, content and payload hashes. Never rebuild an accepted package identity.
 
 ## Documentation
 
-- [Adapter Reference](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.0.0/docs/adapters.md) — per-adapter configuration, auth, publication lag, and data-quality notes
+- [Adapter Reference](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.1.0/docs/adapters.md) — per-adapter configuration, auth, publication lag, and data-quality notes
 
 ## Disclaimer
 
@@ -102,8 +104,8 @@ Boutquin.MarketData.Adapter is open-source software provided under the Apache 2.
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.0.0/LICENSE.txt).
+Licensed under the [Apache License, Version 2.0](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.1.0/LICENSE.txt).
 
 Copyright (c) 2026 Pierre G. Boutquin. All rights reserved.
 
-Price requests require an explicit `PriceBasis`. The Tiingo and Twelve Data bases differ; automatic fallback never crosses that boundary. See [migration to 3.0](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.0.0/docs/migration-3.0.md).
+Price requests require an explicit `PriceBasis`. The Tiingo and Twelve Data bases differ; automatic fallback never crosses that boundary. See [migration to 3.0](https://github.com/boutquin/Boutquin.MarketData.Adapter/blob/v3.1.0/docs/migration-3.0.md).

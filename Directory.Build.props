@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
+    <!-- Do not let FluentAssertions copy its agent skill into this repository. -->
+    <FluentAssertionsSkill>false</FluentAssertionsSkill>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
@@ -15,7 +17,7 @@
     <RepositoryUrl>https://github.com/boutquin/Boutquin.MarketData.Adapter</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <MinVerTagPrefix>v</MinVerTagPrefix>
-    <MinVerMinimumMajorMinor>3.0</MinVerMinimumMajorMinor>
+    <MinVerMinimumMajorMinor>3.1</MinVerMinimumMajorMinor>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Copyright>Copyright © 2026, Boutquin Computer Consulting. All rights reserved.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>

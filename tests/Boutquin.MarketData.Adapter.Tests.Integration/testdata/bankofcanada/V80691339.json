@@ -1,0 +1,34 @@
+{
+    "terms": {
+        "url": "https://www.bankofcanada.ca/terms/"
+    },
+    "seriesDetail": {
+        "V80691339": {
+            "label": "Guaranteed investment certificates, 1-year",
+            "description": "The interest rate for 1-year guaranteed investment certificates offered by chartered banks in Canada.",
+            "dimension": {
+                "key": "d",
+                "name": "Date"
+            },
+            "dateFormat": "weekly",
+            "metadata": {
+                "unit": "Percent",
+                "frequency": "Weekly"
+            }
+        }
+    },
+    "observations": [
+        {
+            "d": "2024-01-03",
+            "V80691339": {
+                "v": "4.65"
+            }
+        },
+        {
+            "d": "2024-01-10",
+            "V80691339": {
+                "v": "4.65"
+            }
+        }
+    ]
+}

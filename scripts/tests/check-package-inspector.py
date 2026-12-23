@@ -32,13 +32,13 @@ with (ROOT / "artifacts/rc-build.lock").open("a") as lock:
             directory = Path(temporary)
             (directory / "Directory.Build.props").write_text("<Project />")
             assembly_version = "2.0.0.0" if mode == "stale-assembly" else "3.0.0.0"
-            (directory / "fixture.csproj").write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><AssemblyVersion>{assembly_version}</AssemblyVersion><FileVersion>3.0.0.0</FileVersion><InformationalVersion>{VERSION}+{COMMIT}</InformationalVersion><DebugType>portable</DebugType><SourceLink>mapping.json</SourceLink><EmbedAllSources>{str(mode == "embedded").lower()}</EmbedAllSources></PropertyGroup></Project>')
+            (directory / "fixture.csproj").write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyVersion>{assembly_version}</AssemblyVersion><FileVersion>3.0.0.0</FileVersion><InformationalVersion>{VERSION}+{COMMIT}</InformationalVersion><DebugType>portable</DebugType><SourceLink>mapping.json</SourceLink><EmbedAllSources>{str(mode == "embedded").lower()}</EmbedAllSources></PropertyGroup></Project>')
             (directory / "Program.cs").write_text('System.Console.WriteLine("real portable PDB fixture");\n')
             key = str(directory.resolve()) + "/*" if mode == "mapped" else "/unrelated/*"
             (directory / "mapping.json").write_text(json.dumps({"documents": {key: f"https://raw.githubusercontent.com/boutquin/Boutquin.MarketData.Adapter/{COMMIT}/*"}}))
             built = run(["dotnet", "build", directory / "fixture.csproj", "--configuration", "Release", "-p:UseSharedCompilation=false"])
             assert built.returncode == 0
-            checked = run(["dotnet", ROOT / "scripts/package-inspector/bin/Release/net10.0/PackageInspector.dll", directory / "bin/Release/net10.0/fixture.dll", directory / "bin/Release/net10.0/fixture.pdb", VERSION, COMMIT])
+            checked = run(["dotnet", ROOT / "scripts/package-inspector/bin/Release/net11.0/PackageInspector.dll", directory / "bin/Release/net11.0/fixture.dll", directory / "bin/Release/net11.0/fixture.pdb", VERSION, COMMIT])
             if mode == "stale-assembly":
                 assert checked.returncode != 0 and "Wrong identity" in checked.stderr
             elif mode == "unmapped":

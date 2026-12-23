@@ -31,8 +31,8 @@ namespace Boutquin.MarketData.Adapter.Tests.Integration;
 
 public sealed class KernelPackageIdentityTests
 {
-    private const string ExpectedKernelVersion = "3.0.0";
-    private const string ExpectedKernelCommit = "ff2dc894b1d904d852fa11625f513a9abee52b48";
+    private const string ExpectedKernelVersion = "3.1.0";
+    private const string ExpectedKernelCommit = "04ae2f29b72ef819e65245511d5c2c49fe933a4c";
 
     private static readonly Type[] s_kernelAssemblyAnchors =
     [

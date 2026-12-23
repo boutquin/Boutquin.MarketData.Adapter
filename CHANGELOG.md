@@ -6,10 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-23
+
+New adapters and corrected Twelve Data values. The API only gains members. Twelve Data prices can differ from 3.0.0 as described under Changed and Fixed, so purge the Twelve Data `Bar` snapshots that 3.0.0 cached. Requires MarketData 3.1.0 and `Boutquin.Domain` 1.1.0.
+
 ### Added
 
-- .NET 11 builds alongside .NET 10, with target-specific stable dependency versions and tests for both frameworks.
+- .NET 11 builds alongside .NET 10, with tests for both frameworks.
+- `TwelveDataDividendHistoryAdapter`, registered by `AddMarketDataTwelveData`, serves `DividendHistoryRequest` for an explicit XTSE or NEOE `Exchange` at priority 50; no venue or a US venue is not handled, so a failed Tiingo dividend fetch never falls back to Twelve Data. It emits one `DividendPayment` per ex-date with positive listed cash, in the response's `meta.currency`, typed `DividendType.Unclassified` with the inference logged. Amounts are Twelve Data's listed cash per share on the ex-date, never restated (the kernel's and Tiingo's meaning). Year-end unit consolidations never affect an amount and are logged, not reported; when a genuine split is listed on or after the earliest returned ex-date (through the later of today and the range end) the symbol returns `DIVIDEND_SPLIT_BASIS_UNVERIFIED` and no payments, so returned amounts always pair with the price adapter's split-adjusted `Close`. A listed dividend on, or up to seven days before, a year-end consolidation is returned with a `DIVIDEND_REINVESTED_SUSPECTED` warning (it may be a reinvested, non-cash distribution). A clean success carries no issue; the listed-events-only limitation (`twelvedata_dividends_listed_events_only`: omitted cash distributions and reinvested or notional distributions listed as cash are not detected) is documented, not reported per response. Refusals (`API_ERROR`, `FETCH_FAILED`, `DIVIDEND_SPLIT_BASIS_UNVERIFIED`, `DIVIDEND_CURRENCY_UNVERIFIED`) report coverage ratio 0; a window with no ex-dates is an empty success. Each fetch costs one `/dividends` fundamentals call plus one `/splits` call when a payment exists; the `/dividends` URL and raw key are the price adapter's.
+- `BankOfCanadaPostedRatesAdapter`, registered by `AddMarketDataBankOfCanada`, serves two weekly series of typical posted rates at the major Canadian banks: `BOC:V80691339` (one-year guaranteed investment certificate) and `BOC:V80691335` (five-year conventional mortgage). Rates are returned as decimals, dated on the Wednesday of observation; a missing Wednesday is reported as an issue. See [the adapter reference](docs/adapters.md).
 
+### Changed
+
+- Use the published MarketData 3.1.0 kernel, with Storage 2.1.0 and Domain 1.1.0.
+- `FredEconomicSeriesAdapter` no longer accepts the two Bank of Canada posted-rate series above, so a failed request for them is never retried at FRED.
+- Update Microsoft.Extensions packages to 11.0.1 and refresh other third-party build, test and runtime dependencies to their latest compatible versions.
+- TwelveData treats a listed split with `to_factor / from_factor` in [1, 1.1] as the year-end unit consolidation that follows a reinvested Canadian ETF distribution (VCN `994-for-1000`, XEQT `991-for-1000` on 2025-12-30). Twelve Data restates earlier `adjust=splits` prices for these although holders keep the same units at the same price, which put a fake drop of about 0.6% on each consolidation date. The price adapter now divides that restatement back out of every bar dated before a consolidation (`Open`, `High`, `Low`, `Close` × `from/to`, `Volume` × `to/from` rounded, and therefore `AdjustedClose`), and logs each consolidation at Information level (not an issue: the series is correct as returned). Values before a consolidation differ from 3.0.0 by that factor; purge Twelve Data `Bar` snapshots cached by 3.0.0. The declared basis `all.computed.splits` now means genuine splits by this classification.
+- TwelveData no longer refuses a window because a split follows an applicable ex-date: the dividend is multiplied by the factors of the genuine splits dated after it before the total return is formed. `DIVIDEND_SPLIT_BASIS_UNVERIFIED` now means a genuine split dated on an applicable ex-date. Canadian ETF windows that 3.0.0 refused because of a later consolidation now return bars.
+- TwelveData reads `/splits` on every fetch that returns bars (one extra fundamentals call when a window has no applicable dividend), from the range start to the later of today and the range end (raw key `twelvedata/splits/{symbol}/{venue|any}/{from}-{asOf}`); its failure fails the symbol. Split rows must carry positive numeric `from_factor` and `to_factor` and an agreeing `ratio`.
+- Assembly version stays 3.0.0.0; file version advances to 3.1.0.0.
+
+### Fixed
+
+- TwelveData `/dividends` silently returns only the most recent 100 rows of a window (ZAG 2015–2025 stopped at 2017-07-26 although 2015–2016 alone lists 25 rows). Since 3.0.0 the price adapter's `AdjustedClose` therefore missed every cash dividend before that cut for long windows of monthly payers. Both the price and dividend adapters now page backwards from each full page's oldest ex-date until a page comes back short; a page that does not reach further back fails the symbol (`FETCH_FAILED`), and a full `/splits` page fails it as possibly truncated. Twelve Data `Bar` snapshots cached for such windows must be purged.
+- TwelveData `/dividends` string amounts are parsed as plain decimal text. A thousands separator was previously accepted, so `"0,284"` read as 284; such a row now fails the symbol closed (`FETCH_FAILED`) in both the price and dividend adapters.
 
 ## [3.0.0] — 2026-11-08
 

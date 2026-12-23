@@ -52,3 +52,30 @@ class PreparedDependenciesTests(unittest.TestCase):
                 with patch.object(check.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, 'verify')):
                     with self.assertRaises(subprocess.CalledProcessError):
                         check.verify(item, path)
+
+    def test_private_feed_archive_is_bound_to_its_locked_bytes(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {}, clear=True):
+            path = Path(d) / 'package.nupkg'
+            path.write_bytes(b'original')
+            item = {'id': 'example', 'packageSource': check.PRIVATE_FEED, 'sha256': hashlib.sha256(b'original').hexdigest()}
+            self.assertEqual(b'original', check.verify(item, path))
+            path.write_bytes(b'substituted')
+            with self.assertRaisesRegex(ValueError, 'archive bytes changed'):
+                check.verify(item, path)
+
+    def test_ci_configuration_refuses_inputs_from_another_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            lock = {'preparedPackages': [{'packageSource': check.PRIVATE_FEED}]}
+            check.configure_ci(Path(d) / 'accepted.config', lock)
+            self.assertEqual((check.ROOT / 'nuget.ci.config').read_bytes(), (Path(d) / 'accepted.config').read_bytes())
+            lock['preparedPackages'].append({'packageSource': '/Users/someone/feed'})
+            with self.assertRaisesRegex(ValueError, 'private feed'):
+                check.configure_ci(Path(d) / 'refused.config', lock)
+
+    def test_download_does_not_forward_the_credential(self):
+        env = {'NuGetPackageSourceCredentials_github': 'Username=user;Password=secret=='}
+        with patch.dict(os.environ, env), patch.object(check.urllib.request, 'urlopen') as opened:
+            check.download({'id': 'A', 'version': '1.0.0-rc.1', 'file': 'A.1.0.0-rc.1.nupkg'})
+        request = opened.call_args.args[0]
+        self.assertNotIn('Authorization', request.headers)
+        self.assertIn('Authorization', request.unredirected_hdrs)

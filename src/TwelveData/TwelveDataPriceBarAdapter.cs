@@ -85,8 +85,9 @@ namespace Boutquin.MarketData.Adapter.TwelveData;
 /// no bars, never price-return data presented as total return; an empty dividend list from a successful
 /// request means the window had no cash dividends. Dividend amounts are requested unadjusted
 /// (<c>adjust=false</c>) because the provider's split restatement of dividends was found inconsistent across
-/// listings. When any applicable dividend precedes a split recorded by the <c>/splits</c> endpoint (raw key
-/// <c>twelvedata/splits/...</c>), the dividend's split basis cannot be verified and the symbol returns a
+/// listings; each is restated to the fetch day's share basis by the genuine splits dated after its ex-date (see below).
+/// When a genuine split recorded by the <c>/splits</c> endpoint (raw key <c>twelvedata/splits/...</c>) is dated on an
+/// applicable ex-date, whether that cash is per pre- or post-split share is unknown and the symbol returns a
 /// <c>DIVIDEND_SPLIT_BASIS_UNVERIFIED</c> issue and no bars. Negative amounts, and conflicting amounts for one
 /// ex-date, fail the symbol; identical repeated rows count once and zero amounts are ignored. A dividend
 /// dated on or before the first bar, or after the last bar, cannot be represented inside the window and is
@@ -94,8 +95,22 @@ namespace Boutquin.MarketData.Adapter.TwelveData;
 /// detected here.
 /// </para>
 /// <para>
-/// <b>Provider cost.</b> Each symbol fetch adds one <c>/dividends</c> call, plus one <c>/splits</c> call when the
-/// window contains an applicable dividend. Twelve Data prices both as fundamentals calls that need a plan
+/// <b>Consolidations versus splits.</b> Twelve Data lists the year-end unit consolidation that follows a reinvested
+/// Canadian ETF distribution (for example VCN <c>994-for-1000</c> on 2025-12-30) as a split and restates earlier
+/// <c>adjust=splits</c> prices for it, although a holder keeps the same units at the same price. A listed split whose
+/// factor <c>to_factor / from_factor</c> lies in [1, 1.1] is treated as such a consolidation: every bar dated before it
+/// has its prices multiplied by <c>from/to</c> and its volume by <c>to/from</c> (rounded half away from zero), which
+/// removes the fake drop the provider's restatement inserts; each one is logged at <see cref="LogLevel.Information"/>, not
+/// reported as an issue, because the series is correct as returned. Undone prices keep the provider's adjusted-price rounding. Every other listed split is genuine: prices stay
+/// restated for it, and a cash dividend dated before it is multiplied by its factor before the total return is
+/// formed, so <c>D</c> above is that restated amount. A consolidation whose factor exceeds 1.1 (a reinvested
+/// distribution above about 9% of NAV) is misread as a genuine reverse split; split rows must carry positive numeric
+/// factors and a <c>ratio</c> that agrees with them, or the symbol fails closed.
+/// </para>
+/// <para>
+/// <b>Provider cost.</b> Each symbol fetch that returns bars adds one <c>/dividends</c> call (more when the window lists over
+/// 100 dividends: Twelve Data truncates each response to the most recent 100 rows, so full pages are followed backwards) and one <c>/splits</c>
+/// call (from the range start to the later of today and the range end). Twelve Data prices both as fundamentals calls that need a plan
 /// including fundamentals data, so they consume more credits than a price page.
 /// </para>
 /// <para>
@@ -112,6 +127,7 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
     private readonly IBusinessCalendar _calendar;
     private readonly TwelveDataOptions _options;
     private readonly ILogger<TwelveDataPriceBarAdapter> _logger;
+    private readonly TwelveDataCorporateActions _corporateActions;
     private static readonly IBusinessCalendar s_canadianCalendar = HolidayCalendarFactory.Create("CATO");
 
     /// <summary>
@@ -137,6 +153,7 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
         _calendar = calendar;
         _options = options.Value;
         _logger = logger;
+        _corporateActions = new TwelveDataCorporateActions(transport, rawStore, clock, _options);
     }
 
     /// <summary>The stable <c>twelvedata</c> provider identity attached to this adapter's provenance.</summary>
@@ -253,7 +270,7 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
             {
                 _logger.LogWarning("Twelve Data dividend split basis is unverifiable for {Symbol}: {Message}", symbol, basisEx.Message);
                 issues.Add(new DataIssue(new IssueCode("DIVIDEND_SPLIT_BASIS_UNVERIFIED"), IssueSeverity.Warning,
-                    $"Twelve Data lists a split after a dividend ex-date for symbol '{symbol}', so the dividend's split basis cannot be verified; no total-return bars were produced."));
+                    $"Twelve Data lists a split dated on a dividend ex-date for symbol '{symbol}', so whether that cash is per pre- or post-split share cannot be established; no total-return bars were produced."));
             }
             catch (DividendDataException dividendEx)
             {
@@ -261,7 +278,7 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
                 issues.Add(new DataIssue(new IssueCode("FETCH_FAILED"), IssueSeverity.Warning,
                     $"Twelve Data dividend or split data for symbol '{symbol}' could not be used; no total-return bars were produced."));
             }
-            catch (ApiErrorResponseException apiEx)
+            catch (TwelveDataApiErrorException apiEx)
             {
                 _logger.LogWarning("Twelve Data returned an error response for {Symbol}: {Message}", symbol, apiEx.Message);
                 issues.Add(new DataIssue(new IssueCode("API_ERROR"), IssueSeverity.Warning,
@@ -299,17 +316,6 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
             coverage,
             issues,
             provenanceList);
-    }
-
-    /// <summary>
-    /// Checks whether the Twelve Data response indicates an error via the <c>status</c> field.
-    /// </summary>
-    private static bool IsErrorResponse(string json)
-    {
-        using var doc = JsonDocument.Parse(json);
-        return doc.RootElement.TryGetProperty("status", out var statusProp) &&
-               statusProp.ValueKind == JsonValueKind.String &&
-               string.Equals(statusProp.GetString(), "error", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -409,13 +415,13 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
             var rawKey = $"twelvedata/daily-splits/{symbol}/{request.Exchange?.ToString() ?? "any"}/{request.Range.From.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{pageEnd.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}";
             await _rawStore.SaveAsync(rawKey, json, cancellationToken).ConfigureAwait(false);
 
-            if (IsErrorResponse(json))
+            if (TwelveDataResponse.IsErrorResponse(json))
             {
-                throw new ApiErrorResponseException(
+                throw new TwelveDataApiErrorException(
                     $"Twelve Data /time_series returned status=error for {symbol} (page {page + 1}).");
             }
 
-            ValidateResponseIdentity(json, symbol, request.Exchange);
+            TwelveDataResponse.ValidateIdentity(json, symbol, request.Exchange);
             var pageBars = ParseBars(json);
 
             perSymbolProvenance.Add(new DataProvenance(
@@ -497,10 +503,13 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
     {
         var firstDate = bars[0].Date;
         var lastDate = bars[^1].Date;
-        List<CashDividend> applicable;
+        List<TwelveDataCorporateActions.CashDividend> applicable;
+        IReadOnlyList<TwelveDataCorporateActions.Split> splits;
         try
         {
-            var dividends = await FetchDividendsAsync(symbol, request, provenance, cancellationToken).ConfigureAwait(false);
+            var dividendList = await _corporateActions.FetchDividendsAsync(symbol, request.Exchange, request.Range, cancellationToken).ConfigureAwait(false);
+            var dividends = dividendList.Dividends;
+            provenance.Add(CreateProvenance(symbol, dividendList.SourceUrl, dividends.Count > 0 ? dividends[^1].ExDate : null));
             applicable = [];
             foreach (var dividend in dividends)
             {
@@ -515,16 +524,19 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
                 }
             }
 
-            if (applicable.Count > 0)
+            // Read on every fetch: consolidations restate prices whether or not a dividend applies.
+            var splitList = await _corporateActions.FetchSplitsAsync(symbol, request.Exchange, request.Range.From, request.Range.To, cancellationToken).ConfigureAwait(false);
+            splits = splitList.Splits;
+            provenance.Add(CreateProvenance(symbol, splitList.SourceUrl, splits.Count > 0 ? splits[^1].Date : null));
+            if (TwelveDataCorporateActions.GenuineSplitOnExDate(splits, applicable.Select(d => d.ExDate)))
             {
-                var earliestExDate = applicable.Min(d => d.ExDate);
-                var splitDates = await FetchSplitDatesAsync(symbol, request, earliestExDate, provenance, cancellationToken).ConfigureAwait(false);
-                if (splitDates.Any(splitDate => splitDate >= earliestExDate))
-                {
-                    throw new DividendBasisException(
-                        $"A split on or after {earliestExDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} makes the dividend split basis ambiguous.");
-                }
+                throw new DividendBasisException("A split dated on a dividend ex-date makes the dividend's share basis ambiguous.");
             }
+
+            TwelveDataCorporateActions.LogConsolidations(_logger, symbol, splits, request.Range.From);
+            applicable = applicable
+                .Select(d => d with { Amount = d.Amount * TwelveDataCorporateActions.GenuineFactorAfter(splits, d.ExDate) })
+                .ToList();
         }
         catch (OperationCanceledException)
         {
@@ -539,7 +551,56 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
             throw new DividendDataException(ex);
         }
 
-        return ComputeTotalReturn(bars, applicable);
+        return ComputeTotalReturn(UndoConsolidations(bars, splits), applicable);
+    }
+
+    /// <summary>
+    /// Divides Twelve Data's restatement for listed consolidations back out of every bar dated before each one: prices by
+    /// <c>from/to</c>, volume by <c>to/from</c> (rounded half away from zero). A consolidation after a reinvested
+    /// distribution leaves a holder's units and price unchanged, so restating for it would insert a fake drop on its date.
+    /// Bars on or after the consolidation date are not restated by the provider and are left alone.
+    /// </summary>
+    private static List<Bar> UndoConsolidations(List<Bar> bars, IReadOnlyList<TwelveDataCorporateActions.Split> splits)
+    {
+        var consolidations = splits.Where(split => split.IsConsolidation).ToList();
+        if (consolidations.Count == 0)
+        {
+            return bars;
+        }
+
+        var result = new List<Bar>(bars.Count);
+        foreach (var bar in bars)
+        {
+            var priceFactor = 1m;
+            var volumeFactor = 1m;
+            foreach (var consolidation in consolidations)
+            {
+                if (bar.Date < consolidation.Date)
+                {
+                    priceFactor = priceFactor * consolidation.FromFactor / consolidation.ToFactor;
+                    volumeFactor = volumeFactor * consolidation.ToFactor / consolidation.FromFactor;
+                }
+            }
+
+            if (priceFactor == 1m)
+            {
+                result.Add(bar);
+                continue;
+            }
+
+            var close = bar.Close * priceFactor;
+            result.Add(bar with
+            {
+                Open = bar.Open * priceFactor,
+                High = bar.High * priceFactor,
+                Low = bar.Low * priceFactor,
+                Close = close,
+                AdjustedClose = close,
+                Volume = (long)Math.Round(bar.Volume * volumeFactor, MidpointRounding.AwayFromZero),
+            });
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -548,7 +609,7 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
     /// so the one-day adjusted return into that bar is exactly <c>(C_E + D) / C_prev - 1</c> and the last bar
     /// keeps <c>AdjustedClose == Close</c>.
     /// </summary>
-    private static List<Bar> ComputeTotalReturn(List<Bar> bars, List<CashDividend> applicable)
+    private static List<Bar> ComputeTotalReturn(List<Bar> bars, List<TwelveDataCorporateActions.CashDividend> applicable)
     {
         if (applicable.Count == 0)
         {
@@ -596,121 +657,6 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
         return result;
     }
 
-    private async Task<List<CashDividend>> FetchDividendsAsync(
-        Symbol symbol,
-        PriceHistoryRequest request,
-        List<DataProvenance> provenance,
-        CancellationToken cancellationToken)
-    {
-        // adjust=false: amounts as the provider stores them. Its split restatement of dividends was found
-        // inconsistent across listings, so splits are checked separately instead of trusted.
-        var sourceUrl = $"{_options.BaseUrl.TrimEnd('/')}/dividends" +
-                        $"?symbol={Uri.EscapeDataString(symbol.Ticker)}" +
-                        MicCodeParam(request.Exchange) +
-                        $"&start_date={request.Range.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}" +
-                        $"&end_date={request.Range.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}" +
-                        "&adjust=false";
-        var rawKey = $"twelvedata/dividends/{symbol}/{request.Exchange?.ToString() ?? "any"}/{request.Range.From.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{request.Range.To.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}";
-        using var document = await FetchFundamentalsAsync(sourceUrl, rawKey, symbol, request.Exchange, cancellationToken).ConfigureAwait(false);
-
-        if (!document.RootElement.TryGetProperty("dividends", out var list) || list.ValueKind != JsonValueKind.Array)
-        {
-            throw new FormatException("Twelve Data /dividends response has no dividends array.");
-        }
-
-        var byDate = new Dictionary<DateOnly, decimal>();
-        foreach (var element in list.EnumerateArray())
-        {
-            var exDate = DateOnly.ParseExact(element.GetProperty("ex_date").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-            var amountElement = element.GetProperty("amount");
-            var amount = amountElement.ValueKind == JsonValueKind.String
-                ? decimal.Parse(amountElement.GetString()!, NumberStyles.Number, CultureInfo.InvariantCulture)
-                : amountElement.GetDecimal();
-            if (amount < 0m)
-            {
-                throw new FormatException("Twelve Data returned a negative dividend amount.");
-            }
-
-            if (exDate < request.Range.From || exDate > request.Range.To || amount == 0m)
-            {
-                continue;
-            }
-
-            if (byDate.TryGetValue(exDate, out var existing))
-            {
-                if (existing != amount)
-                {
-                    throw new FormatException("Twelve Data returned conflicting dividend amounts for one ex-date.");
-                }
-
-                continue;
-            }
-
-            byDate.Add(exDate, amount);
-        }
-
-        var dividends = byDate.Select(kv => new CashDividend(kv.Key, kv.Value)).OrderBy(d => d.ExDate).ToList();
-        provenance.Add(CreateProvenance(symbol, sourceUrl, dividends.Count > 0 ? dividends[^1].ExDate : null));
-        return dividends;
-    }
-
-    private async Task<List<DateOnly>> FetchSplitDatesAsync(
-        Symbol symbol,
-        PriceHistoryRequest request,
-        DateOnly from,
-        List<DataProvenance> provenance,
-        CancellationToken cancellationToken)
-    {
-        // Split-adjusted prices are restated to the present, so splits after the window matter too.
-        var asOf = DateOnly.FromDateTime(_clock.UtcNow.UtcDateTime);
-        if (asOf < request.Range.To)
-        {
-            asOf = request.Range.To;
-        }
-
-        var sourceUrl = $"{_options.BaseUrl.TrimEnd('/')}/splits" +
-                        $"?symbol={Uri.EscapeDataString(symbol.Ticker)}" +
-                        MicCodeParam(request.Exchange) +
-                        $"&start_date={from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}" +
-                        $"&end_date={asOf.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
-        var rawKey = $"twelvedata/splits/{symbol}/{request.Exchange?.ToString() ?? "any"}/{from.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{asOf.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}";
-        using var document = await FetchFundamentalsAsync(sourceUrl, rawKey, symbol, request.Exchange, cancellationToken).ConfigureAwait(false);
-
-        if (!document.RootElement.TryGetProperty("splits", out var list) || list.ValueKind != JsonValueKind.Array)
-        {
-            throw new FormatException("Twelve Data /splits response has no splits array.");
-        }
-
-        var dates = list.EnumerateArray()
-            .Select(e => DateOnly.ParseExact(e.GetProperty("date").GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture))
-            .ToList();
-        provenance.Add(CreateProvenance(symbol, sourceUrl, dates.Count > 0 ? dates.Max() : null));
-        return dates;
-    }
-
-    /// <summary>Fetches, persists and identity-checks one fundamentals response; throws on a <c>status=error</c> body.</summary>
-    private async Task<JsonDocument> FetchFundamentalsAsync(
-        string sourceUrl,
-        string rawKey,
-        Symbol symbol,
-        ExchangeCode? exchange,
-        CancellationToken cancellationToken)
-    {
-        var uri = new Uri($"{sourceUrl}&apikey={Uri.EscapeDataString(_options.ApiKey)}&format=JSON");
-        using var stream = await _transport.GetAsync(uri, null, cancellationToken).ConfigureAwait(false);
-        using var reader = new StreamReader(stream);
-        var json = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-        await _rawStore.SaveAsync(rawKey, json, cancellationToken).ConfigureAwait(false);
-
-        if (IsErrorResponse(json))
-        {
-            throw new ApiErrorResponseException("Twelve Data fundamentals request returned status=error.");
-        }
-
-        ValidateResponseIdentity(json, symbol, exchange);
-        return JsonDocument.Parse(json);
-    }
-
     private DataProvenance CreateProvenance(Symbol symbol, string sourceUrl, DateOnly? dataDate) => new(
         Provider: new ProviderCode("twelvedata"),
         Dataset: symbol.Ticker,
@@ -718,15 +664,9 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
         RetrievalMode: RetrievalMode.Api,
         Freshness: FreshnessClass.EndOfDay,
         RetrievedAtUtc: _clock.UtcNow,
-        SourceUrl: $"{sourceUrl}&format=JSON",
+        SourceUrl: sourceUrl,
         DataDate: dataDate)
     { PriceBasis = DeliveredBasis };
-
-    private static string MicCodeParam(ExchangeCode? exchange) =>
-        exchange is null ? string.Empty : $"&mic_code={exchange.Value}";
-
-    /// <summary>One cash dividend: ex-date and amount per share in the listing's currency.</summary>
-    private readonly record struct CashDividend(DateOnly ExDate, decimal Amount);
 
     /// <summary>Wraps any failure of the dividend or split requests so it cannot pass as price-return success.</summary>
     private sealed class DividendDataException : Exception
@@ -738,74 +678,5 @@ public sealed class TwelveDataPriceBarAdapter : IDataSourceAdapter<PriceHistoryR
     private sealed class DividendBasisException : Exception
     {
         public DividendBasisException(string message) : base(message) { }
-    }
-
-    // Older snapshots omit meta, so absence alone does not disqualify a response. Supplied
-    // identity fields must agree with the request; sending mic_code is not proof of identity.
-    private static void ValidateResponseIdentity(string json, Symbol symbol, ExchangeCode? exchange)
-    {
-        using var document = JsonDocument.Parse(json);
-        if (!document.RootElement.TryGetProperty("meta", out var meta))
-        {
-            return;
-        }
-
-        if (meta.ValueKind != JsonValueKind.Object)
-        {
-            throw new FormatException("Twelve Data time-series metadata must be an object.");
-        }
-
-        if (meta.TryGetProperty("symbol", out var responseSymbol)
-            && (responseSymbol.ValueKind != JsonValueKind.String
-                || !string.Equals(responseSymbol.GetString(), symbol.Ticker, StringComparison.OrdinalIgnoreCase)))
-        {
-            throw new FormatException("Twelve Data returned a different time-series symbol.");
-        }
-
-        if (meta.TryGetProperty("interval", out var interval)
-            && (interval.ValueKind != JsonValueKind.String || interval.GetString() != "1day"))
-        {
-            throw new FormatException("Twelve Data returned a different time-series interval.");
-        }
-
-        if (meta.TryGetProperty("mic_code", out var mic)
-            && (mic.ValueKind != JsonValueKind.String
-                || !Enum.TryParse<ExchangeCode>(mic.GetString(), true, out var returnedExchange)
-                || !Enum.IsDefined(returnedExchange)
-                || !string.Equals(mic.GetString(), returnedExchange.ToString(), StringComparison.OrdinalIgnoreCase)
-                || (exchange is not null && returnedExchange != exchange.Value)))
-        {
-            throw new FormatException("Twelve Data returned an invalid or conflicting time-series MIC.");
-        }
-
-        // Older provider snapshots have only the display exchange name. Recognize the
-        // four venues this adapter declares instead of treating a contradictory label as proof.
-        if (exchange is not null && !meta.TryGetProperty("mic_code", out _)
-            && meta.TryGetProperty("exchange", out var exchangeName))
-        {
-            var legacyExchange = exchangeName.ValueKind == JsonValueKind.String
-                ? exchangeName.GetString()?.ToUpperInvariant() switch
-                {
-                    "NASDAQ" or "XNAS" => ExchangeCode.XNAS,
-                    "NYSE" or "XNYS" => ExchangeCode.XNYS,
-                    "TSX" or "XTSE" => ExchangeCode.XTSE,
-                    "NEO" or "NEO EXCHANGE" or "NEOE" => ExchangeCode.NEOE,
-                    _ => (ExchangeCode?)null,
-                }
-                : null;
-            if (legacyExchange != exchange)
-            {
-                throw new FormatException("Twelve Data returned an unrecognized or conflicting exchange label.");
-            }
-        }
-    }
-
-    /// <summary>
-    /// Signals that Twelve Data returned a <c>status=error</c> JSON body. Caught at the
-    /// single-symbol boundary and returned as an issue-bearing failed fetch.
-    /// </summary>
-    private sealed class ApiErrorResponseException : Exception
-    {
-        public ApiErrorResponseException(string message) : base(message) { }
     }
 }

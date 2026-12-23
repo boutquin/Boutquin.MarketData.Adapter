@@ -31,7 +31,8 @@ namespace Boutquin.MarketData.Adapter.TwelveData;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the Twelve Data daily price bar adapter and configures <see cref="TwelveDataOptions"/>.
+    /// Registers the Twelve Data daily price bar, instrument metadata and dividend history adapters and configures
+    /// <see cref="TwelveDataOptions"/>.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configure">A delegate to configure <see cref="TwelveDataOptions"/>.</param>
@@ -52,6 +53,8 @@ public static class ServiceCollectionExtensions
             ServiceDescriptor.Singleton<IDataSourceAdapter<PriceHistoryRequest, Bar>, TwelveDataPriceBarAdapter>());
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IDataSourceAdapter<InstrumentMetadataRequest, InstrumentMetadata>, TwelveDataInstrumentMetadataAdapter>());
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IDataSourceAdapter<DividendHistoryRequest, DividendPayment>, TwelveDataDividendHistoryAdapter>());
         return services;
     }
 }

@@ -62,7 +62,7 @@ class PackageDocumentationTests(unittest.TestCase):
             for summary, expected in (("Returns cached observations.", False), ("specs/internal.md", True)):
                 with self.subTest(summary=summary):
                     with zipfile.ZipFile(package, "w") as archive:
-                        archive.writestr("lib/net10.0/Example.xml", f'<doc><members><member name="T:Example"><summary>{summary}</summary></member></members></doc>')
+                        archive.writestr("lib/net11.0/Example.xml", f'<doc><members><member name="T:Example"><summary>{summary}</summary></member></members></doc>')
                     self.assertEqual(expected, bool(package_violations(package)))
 
     def test_empty_document_and_unresolved_inheritance_fail(self):
@@ -73,7 +73,7 @@ class PackageDocumentationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             package = Path(directory) / "Example.1.0.0.nupkg"
             with zipfile.ZipFile(package, "w") as archive:
-                archive.writestr("lib/net10.0/Example.dll", b"fixture")
+                archive.writestr("lib/net11.0/Example.dll", b"fixture")
             self.assertIn("no packaged XML", package_violations(package)[0])
 
 

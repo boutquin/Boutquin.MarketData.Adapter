@@ -4,331 +4,191 @@
   "publishedPackages": [
     {
       "id": "Boutquin.Domain",
-      "version": "1.0.1",
-      "file": "Boutquin.Domain.1.0.1.nupkg",
-      "sha256": "d420eea292b373e0ab655dd44df251c21c62a9fa8902e0549bc4012291bc67d5",
+      "version": "1.1.0",
+      "file": "Boutquin.Domain.1.1.0.nupkg",
+      "sha256": "f4ce9e5819e906578e3ef02527d73ab10349ebb5eed495b07889a6006cd57b6f",
       "sourceRepository": "https://github.com/boutquin/Boutquin.Domain",
-      "sourceCommit": "493b14ceccdbdec2880205961f3aea09d0100322",
+      "sourceCommit": "86fecf3c42e6d62c9df79950a9d2a0309fe694e6",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.domain/1.0.1/boutquin.domain.1.0.1.nupkg",
-      "contentHash": "tT7PhmUGA3ziZCFX/6TafzJANtg1gP6V/HV+Dt6M6s1+8+NKYQHbIXQgbg8mpnXJCaIr7X+yy2Pa63SCqrb2Yw=="
-    }
-  ],
-  "preparedPackages": [
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.domain/1.1.0/boutquin.domain.1.1.0.nupkg",
+      "contentHash": "pEPPEFAKXV75+wob8yhIDV3uNyCUdK83qe5TbKxq+ki0h4A3gugNyC3Q6shKiyY+QfTxebtPwNfgJmyUZVUaqA=="
+    },
     {
       "id": "Boutquin.MarketData.Abstractions",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Abstractions.3.0.0.nupkg",
-      "sha256": "08dd79becff397ea974f17cdd6f54274e74dfccf59062289e0938b2d5a042fc5",
-      "contentHash": "eAkotKSpmLLycKC+i18WElkVPNMpMnWCeyxN+WjcbJVWtIc3gEIY7xuAb3mk081htVP8hFj2tobMIZUHfrsRBA==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Abstractions.3.1.0.nupkg",
+      "sha256": "50f1d23b9a3377b76900462068b5d83860893b798f9177b22f28fb510fd1ce01",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.abstractions/3.0.0/boutquin.marketdata.abstractions.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "2d6ddbd7e58e2e967c1d775e87013d4fed64a5f083bc85d7b2cbf429855c0f4e",
-        "Boutquin.MarketData.Abstractions.nuspec": "f56bbdab7d5ba16e75ff9d4c95c1adeaba22c042501e31e8061c385549163191",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Abstractions.dll": "8e6bfbdfd039cc2ae17f3b02aedaa7b0ce5d2f23f1c6f31634a65152021111e8",
-        "lib/net10.0/Boutquin.MarketData.Abstractions.xml": "87fd911a577ae396bf2b9cb6d6ebcfd06a2050fb8f039f71b50652c6b8ef650c",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "5c70d4ea4ab62e1296f794e16663a5d3576356ee2457c9a0f8394a9d603ebc47"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.abstractions/3.1.0/boutquin.marketdata.abstractions.3.1.0.nupkg",
+      "contentHash": "szKhOODQ1gd1cQ9n/Tg9K1bx02N3U1BQoGL5l5Gwx8nbeOMH7pruXUvE7hiBVBIvpKBbnLf4TZnTDkJtHws0sw=="
     },
     {
       "id": "Boutquin.MarketData.Cache",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Cache.3.0.0.nupkg",
-      "sha256": "b2f890abb15c4db1f8f0551521c5998fb8182729bb2d9230a067a53d708dd2b6",
-      "contentHash": "gxgVKBjUQK9FfCIM+B9NRgcAUApVfLOINxLMkAYef/3iSPhXvXnGeD6hou7AjVPisU1ns/18BEctEjx4TK9fqw==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Cache.3.1.0.nupkg",
+      "sha256": "b41ebe34b4c928cd852a3f2bf73ae568b9f82f8adc3468e738f79fc59487f2b8",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.cache/3.0.0/boutquin.marketdata.cache.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "7c2165e9fcc898e17ceebb2fbb736aec5c3fa9181f5749342a6c8f5784a09da1",
-        "Boutquin.MarketData.Cache.nuspec": "2912369660fbfc0bc648a4540a1193d7f523c2e427dd7f82844c46d3f5dab247",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Cache.dll": "e8dc1620b931b25201556e069d00fd30c894865262789f33e56a8f50341baf82",
-        "lib/net10.0/Boutquin.MarketData.Cache.xml": "4363e882a2e37cb58adc64f5d87dff81d6a23ff6cc2a828c852bf4618ebc19ab",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "fc770fe2ac8a861a2900d13054895e50a30b3da054dcd1e08bd345c9f1931d03"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.cache/3.1.0/boutquin.marketdata.cache.3.1.0.nupkg",
+      "contentHash": "cbuQvACFRCRZvFeCH2yMQpHmaVZ1cQy7z90FFwEd2U6PAaiUsCDY5y1ioz8fndz3wMxOJcAZRKTA4JpUDeslFA=="
     },
     {
       "id": "Boutquin.MarketData.Calendars",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Calendars.3.0.0.nupkg",
-      "sha256": "f61dc254e09c4b993e68c3d5ebc661a8bf516ee3a6169e6ad0c3665bd8e4fbb4",
-      "contentHash": "/Dt+gdNQxdVFPBS+TVi09TzHlWrkD4S1Bve7cGdbVaGp+4gvDXGHXMnrf7ixN7HWXtXH7mB/vP4mRaIg59K9FQ==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Calendars.3.1.0.nupkg",
+      "sha256": "28fdb3ea34741b4d98e1aa80c308017b6f9f574178ce8640697b6f460c2d4353",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.calendars/3.0.0/boutquin.marketdata.calendars.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "41368916e47b21c43f9cbbfa2c7d29f6fc151a8dcfe2138e622718eaf9916dbb",
-        "Boutquin.MarketData.Calendars.nuspec": "57a08c693ab22a9217e765d303d0748818789a9d8389f054dd647329704b1de2",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Calendars.dll": "37374d1b61a42823a290a8130d584c34bfceafaf80b50b6a04055a2fbbd89e3a",
-        "lib/net10.0/Boutquin.MarketData.Calendars.xml": "33413e9b163fe841b4eab73f4ea77e0f83e3009ab3a7eaaefa112cd6bc8c3fea",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "2cad4aca35466a607629842b236d6d7e131c33de127bd3dbf99c2978720a5f72"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.calendars/3.1.0/boutquin.marketdata.calendars.3.1.0.nupkg",
+      "contentHash": "oe+AOFj0xoM7aDq63u8UXRpqO0Hj/Ff49Sw+e4uYCm9Wkcw+n3I3atPxqZfgyKVG6ihTod50EdMfFFzXH4BYgw=="
     },
     {
       "id": "Boutquin.MarketData.Catalog",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Catalog.3.0.0.nupkg",
-      "sha256": "a6da4a249692888bb680860b341649c3e5a600e9437ad0c6bd46c39dc941fc73",
-      "contentHash": "ZFbI6yjfO716fZ3VTnZttuFG9qoz5ihHZyuigZv3fGJo8SyJ5elG+ar1tu6eu6Z1F4Arlx48zTJj+TMOfNlQPA==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Catalog.3.1.0.nupkg",
+      "sha256": "02a21e8dcc083929ca2c84582f0fe33ca4d138fc958fe224197ba73f24c10323",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.catalog/3.0.0/boutquin.marketdata.catalog.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "fd1f36b3a0ac5c85d72295b9be45119a8a643d9c4c74b04d633d115af4663941",
-        "Boutquin.MarketData.Catalog.nuspec": "9d427384ef9c386563ff94589b807f27e047f29ca73f998379544701eba9cb9d",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Catalog.dll": "02fabf42b30d3d9474b13f9cbcd426fb93d70e6f0dc32a43ff985321818b08df",
-        "lib/net10.0/Boutquin.MarketData.Catalog.xml": "333c8c7a1e3795bb3f693108e7055ac5ef62a18f33c636a063491488aa1d9016",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "65a4a18ebdd7e70dc37e8e96b8cafb79af67fc9e199ae100428b33a75bf28a8c"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.catalog/3.1.0/boutquin.marketdata.catalog.3.1.0.nupkg",
+      "contentHash": "zqNOZ6YOEOBsFBS3AWCbuUShwBPzMuAqvpzEfInHXEQbiq+j2elbikp5kV/4UnAjPxbtrPUCwW/ESIJNmPnXuQ=="
     },
     {
       "id": "Boutquin.MarketData.Conventions",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Conventions.3.0.0.nupkg",
-      "sha256": "3eb2f1cf2c100c3347567665f0ae5b41b5c9e9e1862a2958b2da3fce542db88b",
-      "contentHash": "7uLEKos9jj0J8lJHJP8ZdC/uZWyNGe4yGWchTsG+JE5xyz8NLc4UWeT8NwuAF32oc0fTM28aEOepdzKxM6ufyw==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Conventions.3.1.0.nupkg",
+      "sha256": "fe6a493e4d007e7b3c42d4f14a3e1efa52789a37069e05bb2e239f20b1248bc3",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.conventions/3.0.0/boutquin.marketdata.conventions.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "dcc7b6977631fc4124e54e96d3a2806456721768a6ea23acfafe76fd53b23b8e",
-        "Boutquin.MarketData.Conventions.nuspec": "31bbab575a9f4137e0588cc900d157295f16e78e2f7d0e7b25188425d157d35e",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Conventions.dll": "dd9026b630d7c8b74a694f86dec29552a0c3de6d213d28426650d9d317f42c21",
-        "lib/net10.0/Boutquin.MarketData.Conventions.xml": "8cec3c69532daa236696711f7355fc534da4fe968f6325fa10208384c77dd462",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "2f0e7308f2a65bf7bb1e36679fdf14c0632798f2e654551ec093c06e65154e32"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.conventions/3.1.0/boutquin.marketdata.conventions.3.1.0.nupkg",
+      "contentHash": "qjyFgpmvPQI7w9ol5L/Vz1CJnbcu9twHRtxUdmv6FecAxfCMSxAttcNYnHpJ3OcyBdz5hDJPy+uN78iFj+BUlA=="
     },
     {
       "id": "Boutquin.MarketData.DayCount",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.DayCount.3.0.0.nupkg",
-      "sha256": "46f5d02341ab7d2b7e927205d59958b2dc437ab4b932460d5389062666c9f3cb",
-      "contentHash": "Vz/7l1X0yUU17zmDhOETftLiQrbMG3Io0dRZqj8ZPsTGkr/mifV1DrhliY1/J0F+xt+YUR2U3CPJB+1Wdatjhw==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.DayCount.3.1.0.nupkg",
+      "sha256": "a7949ff3169dafff0676507b7b726628abac793e6f2a8401f30b5492f45283d9",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.daycount/3.0.0/boutquin.marketdata.daycount.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "af46d0173df93c26ced8dd09f241f32407d8f559d0141d2d682ca4c0714ef004",
-        "Boutquin.MarketData.DayCount.nuspec": "0c761dd4afff678755d7d062573aa823b619d44e250088f3d03e0a70953ea7c7",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.DayCount.dll": "e6ed9b83e3ca22c5c83ccaf00dd00d7ef4da90e6c72660e5adf2ad86757cee52",
-        "lib/net10.0/Boutquin.MarketData.DayCount.xml": "8b175b5c57f6e85f80953dd22db266ec0c230b6a3b6ace54446576b168811a8c",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "d34b4d236c663c222bfb028f38b54cf3e69b220831185fdc39bedbee7d6ef7c0"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.daycount/3.1.0/boutquin.marketdata.daycount.3.1.0.nupkg",
+      "contentHash": "aY+kfJyV8SmWPLMrrw4bQ8iCVTD2LIPJwU9dIXEN3eWI2gFPqKoTp7IVhnOGPbSwtRa0gvc7IFfWYpA0Xdhaog=="
     },
     {
       "id": "Boutquin.MarketData.DependencyInjection",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.DependencyInjection.3.0.0.nupkg",
-      "sha256": "799f9705a98442f07d11d814173605dd7ca09c27cb9a4bd6011a70a2b5fd9b66",
-      "contentHash": "TDciiFkQ1HQXQXsVBWJlrlrWrRhKD2vuj64eQ87nYHcfvqe2A2L3AafgYAAcvV5dLjSjArcdp/dcsUNdYRlw9Q==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.DependencyInjection.3.1.0.nupkg",
+      "sha256": "bea02051313a0c057ce48ed05cd3ba502a7bc6d23d30106ffa4f3a822e10c36d",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.dependencyinjection/3.0.0/boutquin.marketdata.dependencyinjection.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "7101e27f4c572b31174deb757f2304b02acae5eb116c98c93aac69b2cd506de1",
-        "Boutquin.MarketData.DependencyInjection.nuspec": "49624363172f4c26dc73ede08c89794d24aad0cab644de6c4ee3c7374cc638b9",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.DependencyInjection.dll": "6a97f9ec6fe0cf225a1f260aaf2977b2339ea7a9a096a3d414ed1b6d84ffb962",
-        "lib/net10.0/Boutquin.MarketData.DependencyInjection.xml": "655303bfd361555f4c440dae4d69271aa60a30a34ab0b5316662dee89a2ad768",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "bef72e1df6c7564d778dc2a6c94101d5f0fc92ed580a12e774a7a297059cfc38"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.dependencyinjection/3.1.0/boutquin.marketdata.dependencyinjection.3.1.0.nupkg",
+      "contentHash": "9RlhZFkwnMcgfmDnXNqqZ+4k2B8soigC96s5I17MX/IJ0HXVqo6AWWHWCL2zZMQHLTFiwtk3zzVen7IoVjcHXw=="
     },
     {
       "id": "Boutquin.MarketData.Normalization",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Normalization.3.0.0.nupkg",
-      "sha256": "b2596066bf4405da8b59369e8fdffad2d1a72fdf5cbb5c7c48db3521c0c9cbef",
-      "contentHash": "EkdB3AGzGliI2bIvf8XLD90piqL01NzGVf7xMyzNRMqyv6jOPLPvktcQWVjyxl0PTvlBLg2AsBHxUHqtuuxWCQ==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Normalization.3.1.0.nupkg",
+      "sha256": "9df76f8ced6873bb65a0586ea691393292e079d0f72664010d04026802d28bbb",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.normalization/3.0.0/boutquin.marketdata.normalization.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "43ecd7ecf6cefed02dd7d03d24a83fb6be0cb6e9655ebe188b7b28fb7adba717",
-        "Boutquin.MarketData.Normalization.nuspec": "aafb593c3471554a89bbe41396bfe763a3d3368e522beb84bc51f4a9e8cf7556",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Normalization.dll": "03850ba33e0018ac0a22481d15959c8d2517c3ae52ead7e82996b1fb7ab88bc0",
-        "lib/net10.0/Boutquin.MarketData.Normalization.xml": "8680f0f0d2bc2f319d5b03c3f2c78ab8b0a99d335707d5f8bde8175b6396ac44",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "0f078eb3c15726e89b9db2265c99613ae1d2672e7754909d48104f01f22267c9"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.normalization/3.1.0/boutquin.marketdata.normalization.3.1.0.nupkg",
+      "contentHash": "oJvLR0JTJk6obyI9TScNGwHf9K1TN6xb/NxRiL+Wt62iCE4+oD23Xv+rgZ/EqNDogec/z4f2h+MqkI5ONBahiA=="
     },
     {
       "id": "Boutquin.MarketData.Orchestration",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Orchestration.3.0.0.nupkg",
-      "sha256": "701d7143ad1cbbc07c8050db53ef4d139bbae85752b835607a52788829519da3",
-      "contentHash": "R408XHfr+kbGjIfFI4NguiTScqRlujKhTR+O/4l1ev8YwKrtF9OlXUujOQlqG8q+Y1XOuT5dUMkI4PFQqGgUig==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Orchestration.3.1.0.nupkg",
+      "sha256": "88126fde796a248f622c17426a2ddc5ec969c95db16418a1d4b10a507ecb4da9",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.orchestration/3.0.0/boutquin.marketdata.orchestration.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "5616f5ac88625ee0f7da9240b92ddd9579616e13809796649cfbb468ea499f7c",
-        "Boutquin.MarketData.Orchestration.nuspec": "65cfc3dda4a16500d8b3d4bac16f78d7bd96a86b264ac85d610a11a00fd3bf47",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Orchestration.dll": "5aeab9d62948a6558b358f4465d735314f83846c94925fa1628dce76dd0ebf4f",
-        "lib/net10.0/Boutquin.MarketData.Orchestration.xml": "1dbfac662826b288438cecc69a9208b5446f64ea27f60a790c83b92b7b03117c",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "2a284200645c15f1cd3e99d6fae740f2d1d1ded2504237b5ed94530b7b36ee12"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.orchestration/3.1.0/boutquin.marketdata.orchestration.3.1.0.nupkg",
+      "contentHash": "Mvwt26+7WH2SraNBRo3SxQ51WmoW5jnBYBFcRLzwCIHUGL3mIugvMOZkvIehbbRbDpXC9kL02rV39n90QqeQNg=="
     },
     {
       "id": "Boutquin.MarketData.Storage",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Storage.3.0.0.nupkg",
-      "sha256": "826bef0340dc79e0542b7c74dcbdb42717bd367d013cfd9b9350d117e2a5e133",
-      "contentHash": "SUTbVaOIgL8Uwqq7MVr+s5qgVbSkjn9EzWISXJmsSLYUlxBr/7tmsjai6usR9NkjSBeClb/4FWIAjvQA+X10hw==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Storage.3.1.0.nupkg",
+      "sha256": "0286bfba23d3a71977053eaa4a2fda1b3d095469db69b56b9a3e76d255e979c9",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.storage/3.0.0/boutquin.marketdata.storage.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "1bcf3741afcede2965c613128d0a3ce18deadff08980ee2a7cafb0c646cb8db7",
-        "Boutquin.MarketData.Storage.nuspec": "47092039765bd74a3bd091f2fdcb96e5252b7d864deba24a3a9e33b1a8eec30d",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Storage.dll": "c4841b2f65a81db92be14a975d52043d77f762559dc2edbf05c8f2dbc9aad7b9",
-        "lib/net10.0/Boutquin.MarketData.Storage.xml": "2ae56aca4b61d50f59cb8366eb15debd91da606406e43f4ac1e7277a99ade98c",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "9a887832c83dd41a40f5a34cbe37f4b9ed24d33c2762071991aebce2615660e9"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.storage/3.1.0/boutquin.marketdata.storage.3.1.0.nupkg",
+      "contentHash": "4j7eGs5LrBoIOX4cu5SezRGtCZivf0x/X0ma4O9NwoiKRtfC/JO7PH5CRt42Ty7ywdqeOkam4DnQF72zr4M0fw=="
     },
     {
       "id": "Boutquin.MarketData.Testing",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Testing.3.0.0.nupkg",
-      "sha256": "9bf061c31fc123058172fb64fd88de87ebaafac222d82581eb44ba9906265ae1",
-      "contentHash": "Trj+QlfNN6FDGjwsZnKis5XAcGPeUCOUPHswyiEsNFgfgbeLnlgAoD7en51lX3SjuGhl83TZqHJg1T62F729Sg==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Testing.3.1.0.nupkg",
+      "sha256": "7cc1696328e9bdd6eaf720c46007906e8d6ca0f593a11622f282793b56db1a58",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.testing/3.0.0/boutquin.marketdata.testing.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "0ab48be987b275512bbfc2221e2f3cdd2412ea4a1b287a7497760699d124b2e6",
-        "Boutquin.MarketData.Testing.nuspec": "de9746e2fad4d37e3cb01ae2bd56b355a83b91ab7cc8f2a2bf0f5c8e1f6cdcab",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Testing.dll": "9e987019d06503bbd18f845ffea40a15a02a32d5883fc1606c134211d5e3c2f5",
-        "lib/net10.0/Boutquin.MarketData.Testing.xml": "ddf823e410c3f44ed2aac978c18dbab4fe1b79b15539a417f08df780cc68e6f0",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "bda751eb869cae806e3167e3322501a930dac04a0af6b246598f0bff0a30e388"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.testing/3.1.0/boutquin.marketdata.testing.3.1.0.nupkg",
+      "contentHash": "r1qbyuya9nHXAyR8GJ0NnEaVruNk3JqM05B12LM3UxtTgsjrlsVQTWzhSQ5Ud5AHfg8GmUiOFw0kaWpD4W6KGw=="
     },
     {
       "id": "Boutquin.MarketData.Transport",
-      "version": "3.0.0",
-      "file": "Boutquin.MarketData.Transport.3.0.0.nupkg",
-      "sha256": "9ad2b254d21f308b1edcec2830c3b3785afdc442d3046be03541725962273df7",
-      "contentHash": "56I7WXXeGKwhbspXVRDmhuWWQPndY7cF8X0bOQhotF2vqhQsSTyRBpFGity80oW9XIncqv/CL5/Pey2LxKUGAw==",
+      "version": "3.1.0",
+      "file": "Boutquin.MarketData.Transport.3.1.0.nupkg",
+      "sha256": "f81069028b7a89f2cdda49cb4473eefcb930dab43738d6fc575bc98992e560c0",
       "sourceRepository": "https://github.com/boutquin/Boutquin.MarketData",
-      "sourceCommit": "ff2dc894b1d904d852fa11625f513a9abee52b48",
+      "sourceCommit": "04ae2f29b72ef819e65245511d5c2c49fe933a4c",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.transport/3.0.0/boutquin.marketdata.transport.3.0.0.nupkg",
-      "payloadSha256": {
-        "_rels/.rels": "759e62ad1b3f9a7deb1b25b2bb018cdc268cafeab91cd9728df92e05df8a2451",
-        "Boutquin.MarketData.Transport.nuspec": "f8fd474f89d1977c8292a26a7f1e7c0def606e7b22cad1e225d0b4bb41015fb4",
-        "README.md": "d1aa5dd27f5f1fd93ccc93b5ecd8285a88f3f199cab168333cb6dd137e5730f6",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "lib/net10.0/Boutquin.MarketData.Transport.dll": "0dcdf8e18ece35b2db1dc56ce92d47f73b23a0b0c131046184cbf528c7e0393a",
-        "lib/net10.0/Boutquin.MarketData.Transport.xml": "1cbd633fa4670b777bbccbe740bc792f9d589ac37e0b1ad3f61ae1af480aab4f",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "a6d2b6af1bae3365b72b5ac11fff496721d2c7173095648262addfb4aac66dca"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.marketdata.transport/3.1.0/boutquin.marketdata.transport.3.1.0.nupkg",
+      "contentHash": "Yajv2U0ckjLwaQOcPzumIZFfAUzn/mlqmZ4c+7AWVHqfJzREplXf7hbJbM2NMlwCtPzi4XSRlJ4GV2DeGX2NmQ=="
     },
     {
       "id": "Boutquin.Storage.Domain",
-      "version": "2.0.1",
-      "file": "Boutquin.Storage.Domain.2.0.1.nupkg",
-      "sha256": "0cbe58efad7409a7f85b1a489c985155afd4e9bd3e76585c9b31f72a76a9fb36",
+      "version": "2.1.0",
+      "file": "Boutquin.Storage.Domain.2.1.0.nupkg",
+      "sha256": "766746771e730dc38a081afcbb1b6fe2c0dae911b6e52c80883e8568e9944d86",
       "sourceRepository": "https://github.com/boutquin/Boutquin.Storage",
-      "sourceCommit": "b25d820553b9b6ba956838a691fe53b624a2bb3e",
+      "sourceCommit": "2fea1c61a3ceef50388c4e9616d918641e54e6a7",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.storage.domain/2.0.1/boutquin.storage.domain.2.0.1.nupkg",
-      "contentHash": "1A0Dn2pU1RFia0qLyfBx8ZfX5T/HCyiswx9MxRxPU6WI18omgqdeHbZKyZ7+3gxgKa7MfxLOAJFInxtPCEXGmQ==",
-      "payloadSha256": {
-        "_rels/.rels": "cbca3b28afbac2e3a657224e21ae1136372a38df0b1c5385e5e30dceca41f50d",
-        "Boutquin.Storage.Domain.nuspec": "799f52b9d3ad654a4b9ff602b0575dedcdb51abbeb4a3f06eafd9686b856b07e",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "README.md": "8ab5068a29f5bc14fd6009ac6db029dc3a1a1ae5e46ef499b9e5651e5a135432",
-        "lib/net10.0/Boutquin.Storage.Domain.dll": "a86fdb11c459683dcaa5ad16288dbb2cb6e18c7764fd24ae7b344b08df147a6e",
-        "lib/net10.0/Boutquin.Storage.Domain.xml": "6d214310601d2f51eaafc970403c14364757f7e1ea2216b38b7a7b244f92b400",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "a28ec1dae1d95132ba19561cf60f292924cdd14729d7307dbd552c79d2963610"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.storage.domain/2.1.0/boutquin.storage.domain.2.1.0.nupkg",
+      "contentHash": "ix3AtghOi6NJwmwqzbQfza0OypoGDmsihpe1hsoK0AiB5ved7YLaJ1uxObH7FNMXW7D0ldm8cUs2BiXEfmZGCg==",
+      "assemblyEntries": [
+        "lib/net10.0/Boutquin.Storage.Domain.dll",
+        "lib/net11.0/Boutquin.Storage.Domain.dll"
+      ]
     },
     {
       "id": "Boutquin.Storage.Infrastructure",
-      "version": "2.0.1",
-      "file": "Boutquin.Storage.Infrastructure.2.0.1.nupkg",
-      "sha256": "840cf4245f77a3be21251c71722dec3d748b37030a5eb92d70570fa8ce0e626c",
+      "version": "2.1.0",
+      "file": "Boutquin.Storage.Infrastructure.2.1.0.nupkg",
+      "sha256": "6eac50b64054691c0930c164f6629d47a16ae5bd62d1d081ea7fbeca158bba19",
       "sourceRepository": "https://github.com/boutquin/Boutquin.Storage",
-      "sourceCommit": "b25d820553b9b6ba956838a691fe53b624a2bb3e",
+      "sourceCommit": "2fea1c61a3ceef50388c4e9616d918641e54e6a7",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.storage.infrastructure/2.0.1/boutquin.storage.infrastructure.2.0.1.nupkg",
-      "contentHash": "99oP+ier6RnsdHfVjbBFP4Lkg15C33vXvgX5WGQ4TwrM0R62TSLrCFu0SFYcvHDRYW/3MZSZlV4CEXmF3Ic8Dg==",
-      "payloadSha256": {
-        "_rels/.rels": "16f98fb38bd2270e7359e28a07bbeba5103d8330ccc3d3146f32de7099dd89e7",
-        "Boutquin.Storage.Infrastructure.nuspec": "e6cd398c62ea9efdfd497ef68ddf691525f09f2164c49557f6b69b5aa533a985",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "README.md": "8ab5068a29f5bc14fd6009ac6db029dc3a1a1ae5e46ef499b9e5651e5a135432",
-        "lib/net10.0/Boutquin.Storage.Infrastructure.dll": "ce05e7280edef5a9c13b754300809118c2ca1828bacee47df260aa71604ffb9c",
-        "lib/net10.0/Boutquin.Storage.Infrastructure.xml": "d0f7a01aa12482cf0195143bf589460f8b80367a632e69f5501ad52a165fd81a",
-        "[Content_Types].xml": "b858fadd5794c5a53fcbaa7a45db7aa5f6ab1fd173ba71cc2625214ee1509c6a",
-        "package/services/metadata/core-properties/nuget.psmdcp": "6f2a2056957b5c84ed38e4c1230ab01506a72276f8f13f8221ffc7a26f1ab8c7"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.storage.infrastructure/2.1.0/boutquin.storage.infrastructure.2.1.0.nupkg",
+      "contentHash": "sENKzElFjwqzWLzTFo2WKJpaxEGxv2NE1ZuUesUKa5WvOnLR65ohOR8mU86UE9HzIxANd5vo9pUMpfK9M/BiQw==",
+      "assemblyEntries": [
+        "lib/net10.0/Boutquin.Storage.Infrastructure.dll",
+        "lib/net11.0/Boutquin.Storage.Infrastructure.dll"
+      ]
     },
     {
       "id": "Boutquin.Storage.SourceGenerator",
-      "version": "2.0.1",
-      "file": "Boutquin.Storage.SourceGenerator.2.0.1.nupkg",
-      "sha256": "3060dce17b65b691bd027797c37ca15461f29a9230ecf2547ebd38414bb1c1c4",
+      "version": "2.1.0",
+      "file": "Boutquin.Storage.SourceGenerator.2.1.0.nupkg",
+      "sha256": "23f788ac5f74e710da10c578a538ffb6395fd4bf25ca660fb8baee886df61e4d",
       "sourceRepository": "https://github.com/boutquin/Boutquin.Storage",
-      "sourceCommit": "b25d820553b9b6ba956838a691fe53b624a2bb3e",
+      "sourceCommit": "2fea1c61a3ceef50388c4e9616d918641e54e6a7",
       "packageSource": "https://api.nuget.org/v3/index.json",
-      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.storage.sourcegenerator/2.0.1/boutquin.storage.sourcegenerator.2.0.1.nupkg",
-      "contentHash": "o+Eb+eOl4HWNVUN64sd3jYWc2L9aKMT7zGX7dq5QxZEuC+MV2MOsy1JvLNdsxMzn02/uciSEkwnXtwBQa6IoxQ==",
-      "payloadSha256": {
-        "_rels/.rels": "95883e7ce5dc8fd23b4d631bc7cc4fec80187c360ee00871cd124fb1f11135be",
-        "Boutquin.Storage.SourceGenerator.nuspec": "c1e30f05e829dd0d432b9e467496faa16179d5c88e77c611a2dabac2b758b593",
-        "icon.png": "edfefc00c663ac7bc6894ee62195201f98d688a6b435225d4eb66c9236d93d4a",
-        "README.md": "8ab5068a29f5bc14fd6009ac6db029dc3a1a1ae5e46ef499b9e5651e5a135432",
-        "analyzers/dotnet/cs/Boutquin.Storage.SourceGenerator.CodeFixes.dll": "6beead1c88577c87e2c1ab707bf665af92fb72adf8dc9697c855170b4787861d",
-        "analyzers/dotnet/cs/Boutquin.Storage.SourceGenerator.dll": "93849645bf913bebd396cefbe24d602bf65381e0c2fe58e7c8673a79359c1089",
-        "[Content_Types].xml": "014be50bead1e534b5c4260670332bbcb06ae1ba2fd5ee8f297a47d7605c8765",
-        "package/services/metadata/core-properties/nuget.psmdcp": "4efcb20f697424ecd01427cace1a9bd1a5c2b98cafdad2687e4f0475890dea32"
-      }
+      "downloadUrl": "https://api.nuget.org/v3-flatcontainer/boutquin.storage.sourcegenerator/2.1.0/boutquin.storage.sourcegenerator.2.1.0.nupkg",
+      "contentHash": "5nCxbbLGA214B/Iob/Gpef9yllRCcxH+6616uaqi+PFHHZ+1rcK7y1nLN1WQ6IrJEGI3jPw0CAgprRnptnnBUA==",
+      "assemblyEntries": [
+        "analyzers/dotnet/cs/Boutquin.Storage.SourceGenerator.CodeFixes.dll",
+        "analyzers/dotnet/cs/Boutquin.Storage.SourceGenerator.dll"
+      ]
     }
   ]
 }

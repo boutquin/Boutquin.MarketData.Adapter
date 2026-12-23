@@ -18,6 +18,12 @@ IDS = tuple("Boutquin.MarketData.Adapter." + name for name in (
     "Shared", "Tiingo", "Frankfurter", "Fred", "BankOfCanada", "NewYorkFed",
     "UsTreasury", "BankOfEngland", "Ecb", "FamaFrench", "Cme", "TwelveData"))
 
+# The .NET 11 shared framework contains these assemblies, so NuGet leaves the packages out of that dependency group.
+FRAMEWORK_SUPPLIED = {"net10.0": frozenset(), "net11.0": frozenset({
+    "Microsoft.Extensions.DependencyInjection.Abstractions",
+    "Microsoft.Extensions.Logging.Abstractions",
+    "Microsoft.Extensions.Options"})}
+
 
 def require(condition: bool, message: str) -> None:
     if not condition:
@@ -107,27 +113,33 @@ def verify(feed: Path, version: str, commit: str, manifest: Path, inspector: Pat
                         and license_element.text == "Apache-2.0", f"Wrong license: {name}")
                 require(archive.read(metadata.findtext("{*}readme")) == readme, f"README differs from source: {name}")
                 groups = metadata.findall("./{*}dependencies/{*}group")
-                require(len(groups) == 1 and groups[0].get("targetFramework") == "net10.0",
+                require([g.get("targetFramework") for g in groups] == ["net10.0", "net11.0"],
                         f"Wrong dependency framework groups: {name}")
-                entries = metadata.findall(".//{*}dependency")
-                require(len(entries) == len(groups[0].findall("{*}dependency")),
+                require(len(metadata.findall(".//{*}dependency")) == sum(len(g.findall("{*}dependency")) for g in groups),
                         f"Unexpected dependency placement: {name}")
-                dependencies = {item.get("id"): item.get("version") for item in entries}
-                require(len(dependencies) == len(entries), f"Duplicate dependency: {name}")
                 expected_dependencies_for_package = expected_dependencies(commit, name, version, central, dependency_versions)
-                require(dependencies.keys() == expected_dependencies_for_package.keys(),
-                        f"Missing or unexpected dependencies: {name}: expected {sorted(expected_dependencies_for_package)}, got {sorted(dependencies)}")
-                for dep, required in expected_dependencies_for_package.items():
-                    resolved = dependencies[dep]
-                    require(resolved in (required, f"[{required}]", f"[{required}, )"),
-                            f"Wrong dependency {name} -> {dep}: {resolved}")
-                dll = scratch / f"{name}.dll"
-                pdb = scratch / f"{name}.pdb"
-                dll.write_bytes(archive.read(f"lib/net10.0/{name}.dll"))
-                pdb.write_bytes(symbol_archive.read(f"lib/net10.0/{name}.pdb"))
-                inspected = subprocess.check_output(["dotnet", str(inspector), str(dll), str(pdb), version, commit], text=True)
-                assembly_identity = json.loads(inspected)
-                require(assembly_identity.get("name") == name, f"Wrong packaged assembly identity: {name}")
+                # Both runtime builds are checked; the report records the net11.0 one, which comes last.
+                for group in groups:
+                    framework = group.get("targetFramework")
+                    expected_for_framework = {dep: required for dep, required in expected_dependencies_for_package.items()
+                                              if dep not in FRAMEWORK_SUPPLIED[framework]}
+                    entries = group.findall("{*}dependency")
+                    dependencies = {item.get("id"): item.get("version") for item in entries}
+                    require(len(dependencies) == len(entries), f"Duplicate dependency: {name} {framework}")
+                    require(dependencies.keys() == expected_for_framework.keys(),
+                            f"Missing or unexpected dependencies: {name} {framework}: expected {sorted(expected_for_framework)}, got {sorted(dependencies)}")
+                    for dep, required in expected_for_framework.items():
+                        resolved = dependencies[dep]
+                        require(resolved in (required, f"[{required}]", f"[{required}, )"),
+                                f"Wrong dependency {name} {framework} -> {dep}: {resolved}")
+                    dll = scratch / framework / f"{name}.dll"
+                    pdb = scratch / framework / f"{name}.pdb"
+                    dll.parent.mkdir(exist_ok=True)
+                    dll.write_bytes(archive.read(f"lib/{framework}/{name}.dll"))
+                    pdb.write_bytes(symbol_archive.read(f"lib/{framework}/{name}.pdb"))
+                    inspected = subprocess.check_output(["dotnet", str(inspector), str(dll), str(pdb), version, commit], text=True)
+                    assembly_identity = json.loads(inspected)
+                    require(assembly_identity.get("name") == name, f"Wrong packaged assembly identity: {name} {framework}")
                 results.append({"id": name, "dependencies": dependencies, "identity": assembly_identity,
                                 "dllSha256": hashlib.sha256(dll.read_bytes()).hexdigest(),
                                 "pdbSha256": hashlib.sha256(pdb.read_bytes()).hexdigest()})
@@ -144,7 +156,7 @@ def main() -> None:
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--inspector", type=Path,
-                        default=ROOT / "scripts/package-inspector/bin/Release/net10.0/PackageInspector.dll")
+                        default=ROOT / "scripts/package-inspector/bin/Release/net11.0/PackageInspector.dll")
     args = parser.parse_args()
     report = verify(args.feed, args.version, args.commit, args.manifest, args.inspector)
     with args.report.open("x", encoding="utf-8") as stream:

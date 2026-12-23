@@ -5,8 +5,8 @@
       Cross-repo validation identity. Keep the exact qualified version and update both values from
       the same kernel HEAD; KernelPackageIdentityTests rejects reusable/stale packages.
     -->
-    <MarketDataKernelVersion>3.0.0</MarketDataKernelVersion>
-    <MarketDataKernelCommit>ff2dc894b1d904d852fa11625f513a9abee52b48</MarketDataKernelCommit>
+    <MarketDataKernelVersion>3.1.0</MarketDataKernelVersion>
+    <MarketDataKernelCommit>04ae2f29b72ef819e65245511d5c2c49fe933a4c</MarketDataKernelCommit>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,12 +16,12 @@
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
 
     <!-- Adapter runtime dependencies -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
 
     <!-- Core MarketData packages -->
-    <PackageVersion Include="Boutquin.Domain" Version="1.0.1" />
+    <PackageVersion Include="Boutquin.Domain" Version="1.1.0" />
     <PackageVersion Include="Boutquin.MarketData.Abstractions" Version="$(MarketDataKernelVersion)" />
     <PackageVersion Include="Boutquin.MarketData.Calendars" Version="$(MarketDataKernelVersion)" />
     <PackageVersion Include="Boutquin.MarketData.Transport" Version="$(MarketDataKernelVersion)" />
@@ -42,22 +42,15 @@
     <PackageVersion Include="Boutquin.MarketData.DependencyInjection" Version="$(MarketDataKernelVersion)" />
 
     <!-- DI (needed for ServiceCollection in tests) -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
 
     <!-- Test infrastructure -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.analyzers" Version="2.4.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
-    <PackageVersion Include="FluentAssertions" Version="8.11.0" />
+    <PackageVersion Include="FluentAssertions" Version="8.12.1" />
     <PackageVersion Include="NetArchTest.eNhancedEdition" Version="1.4.5" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-  </ItemGroup>
-  <!-- Latest stable packages for the .NET 11 target, verified against NuGet.org on 2026-11-14. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
-    <PackageVersion Update="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
-    <PackageVersion Update="Microsoft.Extensions.Options" Version="11.0.0" />
-    <PackageVersion Update="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
   </ItemGroup>
 </Project>
