@@ -23,11 +23,13 @@ jobs:
   publish:
     if: github.repository == 'boutquin/Boutquin.MarketData.Adapter' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Trusted publishing: the nuget.org policy for this repo/workflow/environment exchanges the
     # job's OIDC token for a one-hour API key; no long-lived key is stored.
     environment: release
     permissions:
       contents: read
+      checks: read
       id-token: write
     steps:
       - name: Validate release inputs
@@ -42,6 +44,10 @@ jobs:
           ref: ${{ inputs.release_tag }}
           fetch-depth: 0
           persist-credentials: false
+      - name: The tagged commit passed on Linux, macOS and Windows
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 eng/tested-on-three-systems.py "$(git rev-parse HEAD)"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |

@@ -12,6 +12,8 @@ import unittest
 import yaml
 
 SOLUTION = "Boutquin.MarketData.Adapter.slnx"
+# PR Verify runs on Linux in a private repository and on three systems where the runners are free. Nothing is published without all three.
+SYSTEMS = """${{ fromJSON((inputs.systems == 'all' || inputs.qualification_version || !github.event.repository.private) && '["ubuntu-latest", "macos-latest", "windows-latest"]' || format('["{0}"]', inputs.systems || 'ubuntu-latest')) }}"""
 VERIFICATION_COMMANDS = {"restore", "build", "test", "pack", "format"}
 DOTNET_VERIFICATION = re.compile(
     r"(?:^|[\s;(])dotnet\s+(?:restore|build|test|pack|format)\b",
@@ -154,9 +156,8 @@ def gate_violations(document, filename):
                 if not tests or tests[0] >= index:
                     errors.append("Tests must pass before publication")
     if filename == "pr-verify.yml":
-        platforms = jobs.get("build", {}).get("strategy", {}).get("matrix", {}).get("os", [])
-        if set(platforms) != {"ubuntu-latest", "macos-latest", "windows-latest"}:
-            errors.append("All three platforms must execute")
+        if jobs.get("build", {}).get("strategy", {}).get("matrix") != {"os": SYSTEMS}:
+            errors.append("Linux must execute in a private repository, and all three platforms in the public one or when asked")
     if private_workflow:
         platforms = jobs.get("build", {}).get("strategy", {}).get("matrix", {}).get("os")
         expected = """${{ fromJSON(inputs.prepare_locks && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}"""
@@ -165,7 +166,44 @@ def gate_violations(document, filename):
     return errors
 
 
+GATE_STEP = {
+    "name": "The tagged commit passed on Linux, macOS and Windows",
+    "env": {"GITHUB_TOKEN": "${{ github.token }}"},
+    "run": 'python3 eng/tested-on-three-systems.py "$(git rev-parse HEAD)"',
+}
+
+
+def publish_violations(document):
+    """publish.yml stops before the upload unless the tagged commit is green on three platforms."""
+    errors, job = [], document.get("jobs", {}).get("publish", {})
+    steps = job.get("steps", [])
+    uploads = [number for number, step in enumerate(steps) if "nuget push" in step.get("run", "") or "NuGet/login" in step.get("uses", "")]
+    if steps.count(GATE_STEP) != 1 or not uploads or steps.index(GATE_STEP) > min(uploads):
+        errors.append("Three green platforms must be required before publication")
+    if job.get("permissions", {}).get("checks") != "read":
+        errors.append("The publication gate must be able to read the check runs")
+    if "continue-on-error" in job or set(document.get("jobs", {})) != {"publish"}:
+        errors.append("Only the gated job may publish")
+    return errors
+
+
 class WorkflowContractTests(unittest.TestCase):
+    def test_nothing_is_published_without_three_green_platforms(self):
+        document = yaml.safe_load((Path(__file__).resolve().parents[1] / ".github/workflows/publish.yml").read_text(encoding="utf-8"))
+        self.assertEqual([], publish_violations(document))
+        gate = document["jobs"]["publish"]["steps"].index(GATE_STEP)
+        for mutation in (
+            lambda job: job["steps"].pop(gate),
+            lambda job: job["steps"].append(job["steps"].pop(gate)),
+            lambda job: job["steps"][gate].update({"continue-on-error": True}),
+            lambda job: job["steps"][gate].update({"if": "false"}),
+            lambda job: job["steps"][gate].update(run="echo ok"),
+            lambda job: job["permissions"].pop("checks"),
+        ):
+            changed = copy.deepcopy(document)
+            mutation(changed["jobs"]["publish"])
+            self.assertTrue(publish_violations(changed))
+
     def test_platform_and_publication_gates_reject_disabled_or_missing_tests(self):
         root = Path(__file__).resolve().parents[1]
         workflows = [root / ".github/workflows/pr-verify.yml"]
